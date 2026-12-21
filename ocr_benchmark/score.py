@@ -18,7 +18,13 @@ def base(t):
 
 
 def letters(t): return re.sub(r"[^\w]|_", "", base(t))
-def numbers(t): return Counter(re.sub(r"[,٫٬]", ".", n) for n in re.findall(r"\d+(?:[.,٫٬]\d+)*", base(t)))
+def numbers(t):
+    """All numbers on a page. 666,000 and 666000 are the same number, 2,5 stays a decimal."""
+    out = Counter()
+    for n in re.findall(r"\d+(?:[.,٫٬]\d+)*", base(t)):
+        n = re.sub(r"[.,٫٬](?=\d{3}(?!\d))", "", n)
+        out[re.sub(r"[,٫٬]", ".", n)] += 1
+    return out
 
 
 rows = []
@@ -36,8 +42,8 @@ with open(HERE / "results.csv", "w", newline="", encoding="utf-8-sig") as h:
     w = csv.DictWriter(h, rows[0].keys()); w.writeheader(); w.writerows(rows)
 print(f"{'engine':12}{'set':7}{'pages':>6}{'CER mean':>10}{'median':>8}{'num rec':>9}{'num prec':>9}{'sec':>7}")
 for eng in dict.fromkeys(r["engine"] for r in rows):
-    for s in ("clean", "hard"):
-        x = [r for r in rows if r["engine"] == eng and r["set"] == s]
+    for s in ("clean", "hard", "text", "tables"):       # tables = pages without a CER
+        x = [r for r in rows if r["engine"] == eng and s in (r["set"], "tables" if r["cer"] == "" else "text")]
         if not x: continue
         c = [r["cer"] for r in x if r["cer"] != ""] or [float("nan")]
         print(f"{eng:12}{s:7}{len(x):6}{st.mean(c):10.3f}{st.median(c):8.3f}{sum(r['num_recall']*r['numbers'] for r in x)/sum(r['numbers'] for r in x):9.3f}{st.mean(r['num_precision'] for r in x):9.3f}{st.mean(r['seconds'] for r in x):7.1f}")

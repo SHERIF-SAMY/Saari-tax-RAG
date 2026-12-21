@@ -2,6 +2,7 @@
 
 Usage: python ocr_benchmark/run.py {tesseract|nuqta-0.8b|nuqta-4b|gemini} [page ids...]
 Finished pages are skipped, so a stopped run can be resumed.
+SAARI_LLAMA_ARGS adds llama-server options, for example "--device Vulkan1" to pick a GPU.
 Set SAARI_TOOLS to the folder holding models/, llama/, tess/ and tessdata/ (default D:/saari).
 """
 import base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
@@ -47,7 +48,9 @@ def start_server(size):
     log = open(WORK / f"server-{size}.log", "w")
     p = subprocess.Popen([str(TOOLS / "llama" / "llama-server.exe"), "-m", str(TOOLS / "models" / f"nuqta-ocr-{size}-{q}.gguf"),
                           "--mmproj", str(TOOLS / "models" / f"nuqta-ocr-{size}-mmproj-f16.gguf"), "-c", "8192", "-np", "1",
-                          "--image-max-tokens", "4096", "--temp", "0", "--host", "127.0.0.1", "--port", str(PORT)], stdout=log, stderr=log)
+                          "--image-max-tokens", "4096", "--temp", "0",
+                          "--no-mmproj-offload",    # vision encoder on Vulkan + RTX 3050 gave garbled text (CER 0.003 on CPU)
+                          "--host", "127.0.0.1", "--port", str(PORT), *os.environ.get("SAARI_LLAMA_ARGS", "").split()], stdout=log, stderr=log)
     for _ in range(180):
         if p.poll() is not None: raise RuntimeError(f"server stopped, see {log.name}")
         try:
