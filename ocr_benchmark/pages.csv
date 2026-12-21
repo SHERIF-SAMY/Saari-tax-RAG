@@ -1,0 +1,21 @@
+id,set,file,page,why,cer
+c01,clean,1_facilitation/law_no.5.of_.2025.pdf,2,dates and article references,yes
+c02,clean,1_facilitation/law_no.5.of_.2025.pdf,4,deadlines,yes
+c03,clean,1_facilitation/law_no.6.of_.2025.pdf,2,eligibility rules,yes
+c04,clean,1_facilitation/law_no.6.of_.2025.pdf,3,simplified tax brackets,yes
+c05,clean,1_facilitation/law.no_.149.of_.2026.pdf,2,VAT amendments,yes
+c06,clean,1_facilitation/law.no_.151.of_.2026.pdf,2,property sale tax rate,yes
+c07,clean,1_facilitation/law.no_.151.of_.2026.pdf,6,income tax amendments,yes
+c08,clean,1_facilitation/law.no_.153.of_.2026.pdf,1,stamp tax amendments,yes
+c09,clean,3_amendments/law_no.30-2023.pdf,5,income tax bracket table,no
+c10,clean,1_facilitation/law.no_.150.of_.2026.pdf,1,tax procedures amendments,yes
+h01,hard,2_base_laws/law.no_.111.of_.1981.pdf,25,1980 scan with amounts in words,yes
+h02,hard,2_base_laws/law.no_.111.of_.1981.pdf,19,1980 scan with rates,yes
+h03,hard,2_base_laws/law.no_.111.of_.1981.pdf,31,faded 1980 scan,yes
+h04,hard,2_base_laws/law.no_.147.of_.1984.pdf,3,1984 scan with fees and percentages,yes
+h05,hard,1_facilitation/the_tax_incentives_and_facilitation_guide.v1.pdf,29,coloured slide with a table,yes
+h06,hard,1_facilitation/law.no_.149.150.151.of_.2026.retractation.pdf,2,errata table,no
+h07,hard,1_facilitation/instructions.no_.17.of_.2025.pdf,2,dense scan with dates,yes
+h08,hard,2_base_laws/vat-law_no.67-2016.pdf,41,price table,no
+h09,hard,2_base_laws/law_no.91-2005.pdf,31,2005 scan,yes
+h10,hard,3_amendments/vat-law_no.157.of_.2025.pdf,2,heavy watermark,yes

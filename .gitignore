@@ -16,3 +16,6 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# OCR benchmark working files
+ocr_benchmark/work/
