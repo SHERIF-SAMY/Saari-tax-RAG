@@ -73,6 +73,7 @@ def gemini(img):
         except urllib.error.HTTPError as e:
             msg = e.read().decode("utf-8", "replace")
             if e.code not in (429, 500, 503) or "PerDay" in msg: sys.exit(f"Gemini {e.code}: {msg[:600]}")
+            print("retry after Gemini", e.code, flush=True)
             time.sleep(20 * (attempt + 1))
     sys.exit("Gemini kept failing, try again later")
 
