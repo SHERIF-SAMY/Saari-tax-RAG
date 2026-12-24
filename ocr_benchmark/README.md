@@ -39,6 +39,17 @@ Same 20 pages through the Batch API (`scripts/ocr_batch.py`) with a stricter pro
 - One page of published law was blocked with `RECITATION`, so a fallback engine is needed.
 - Every text page Gemini got wrong here was right in Nuqta 0.8B, and the other way round. Comparing the two engines would have caught each of these errors.
 
+### Low thinking and voting
+
+The same batch with `thinkingLevel: low` cost $0.028 instead of $0.154, with similar accuracy (97.7% of numbers on text pages, 100% on tables). The errors are different, and some are serious: 100% became 1%, and two item numbers disappeared. The same page was blocked with `RECITATION` again.
+
+On the 16 text pages that every run returned:
+
+- Gemini low and Nuqta 0.8B disagree on 8 pages. Every page with a wrong number is among them.
+- A three-way vote with the default-thinking run gets 262 of 263 numbers right. The one miss is a printed page number.
+
+Planned pipeline: Gemini low and Nuqta 0.8B on every page, Gemini default only where their numbers disagree, and a person for what is left. The sample is small, so error rates need to be checked again on the full corpus.
+
 ## Run
 
 ```
