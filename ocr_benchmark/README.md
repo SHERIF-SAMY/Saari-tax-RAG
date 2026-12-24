@@ -50,6 +50,10 @@ On the 16 text pages that every run returned:
 
 Planned pipeline: Gemini low and Nuqta 0.8B on every page, Gemini default only where their numbers disagree, and a person for what is left. The sample is small, so error rates need to be checked again on the full corpus.
 
+## QARI-OCR trial (incomplete)
+
+Qari-OCR 0.2.2.1 (2B, full precision) was tried on a public Hugging Face demo. The free quota ended after 3 of 20 pages, so it is not in the results table. On those pages it read 13 of 37 numbers correctly, against 37 of 37 for both Nuqta 0.8B and Gemini. One page was a loop of a single digit, and on the 1980 scan article 65 became 25. The 4B version (0.4.0) has not been tested.
+
 ## Run
 
 ```
