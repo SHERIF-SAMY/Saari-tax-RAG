@@ -22,3 +22,6 @@ ocr_benchmark/work/
 
 # OCR batch runs
 data/ocr_runs/
+
+# Raw OCR text, before checking
+data/ocr/
