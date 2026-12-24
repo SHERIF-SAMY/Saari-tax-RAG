@@ -19,3 +19,6 @@ __pycache__/
 
 # OCR benchmark working files
 ocr_benchmark/work/
+
+# OCR batch runs
+data/ocr_runs/
