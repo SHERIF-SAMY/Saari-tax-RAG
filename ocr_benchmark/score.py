@@ -37,7 +37,7 @@ for eng in sorted(d.name for d in (WORK / "out").iterdir()):
         rows.append(dict(engine=eng, page=p["id"], set=p["set"], cer=round(Levenshtein.distance(a, b) / len(b), 4) if p["cer"] == "yes" else "",
                          num_recall=round(hit / max(1, sum(ng.values())), 4), num_precision=round(hit / max(1, sum(no.values())), 4),
                          numbers=sum(ng.values()), missed=" ".join((ng - no).elements()), extra=" ".join((no - ng).elements()),
-                         seconds=json.loads(o.with_suffix(".json").read_text())["seconds"]))
+                         seconds=json.loads(o.with_suffix(".json").read_text())["seconds"] if o.with_suffix(".json").exists() else ""))   # batch pages have no time
 with open(HERE / "results.csv", "w", newline="", encoding="utf-8-sig") as h:
     w = csv.DictWriter(h, rows[0].keys()); w.writeheader(); w.writerows(rows)
 print(f"{'engine':12}{'set':7}{'pages':>6}{'CER mean':>10}{'median':>8}{'num rec':>9}{'num prec':>9}{'sec':>7}")
@@ -46,4 +46,4 @@ for eng in dict.fromkeys(r["engine"] for r in rows):
         x = [r for r in rows if r["engine"] == eng and s in (r["set"], "tables" if r["cer"] == "" else "text")]
         if not x: continue
         c = [r["cer"] for r in x if r["cer"] != ""] or [float("nan")]
-        print(f"{eng:12}{s:7}{len(x):6}{st.mean(c):10.3f}{st.median(c):8.3f}{sum(r['num_recall']*r['numbers'] for r in x)/sum(r['numbers'] for r in x):9.3f}{st.mean(r['num_precision'] for r in x):9.3f}{st.mean(r['seconds'] for r in x):7.1f}")
+        print(f"{eng:12}{s:7}{len(x):6}{st.mean(c):10.3f}{st.median(c):8.3f}{sum(r['num_recall']*r['numbers'] for r in x)/sum(r['numbers'] for r in x):9.3f}{st.mean(r['num_precision'] for r in x):9.3f}{st.mean([r['seconds'] for r in x if r['seconds'] != ''] or [float('nan')]):7.1f}")

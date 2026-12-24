@@ -19,6 +19,25 @@ gemini,h07,hard,0.0171,1.0,1.0,35,,,63.3
 gemini,h08,hard,,1.0,1.0,35,,,107.6
 gemini,h09,hard,0.0,1.0,1.0,14,,,67.5
 gemini,h10,hard,0.039,1.0,1.0,23,,,25.6
+gemini-batch,c01,clean,0.0014,1.0,1.0,17,,,
+gemini-batch,c02,clean,0.0027,1.0,1.0,8,,,
+gemini-batch,c04,clean,0.0127,1.0,1.0,18,,,
+gemini-batch,c05,clean,0.0103,0.9375,1.0,16,5,,
+gemini-batch,c06,clean,0.0069,0.8889,0.8889,9,43,42,
+gemini-batch,c07,clean,0.0045,0.95,0.95,20,2026,2020,
+gemini-batch,c08,clean,0.0058,0.8889,0.8889,18,2026 2026,2020 2020,
+gemini-batch,c09,clean,,1.0,1.0,76,,,
+gemini-batch,c10,clean,0.002,1.0,1.0,21,,,
+gemini-batch,h01,hard,0.002,1.0,1.0,10,,,
+gemini-batch,h02,hard,0.0023,1.0,1.0,10,,,
+gemini-batch,h03,hard,0.0012,1.0,1.0,9,,,
+gemini-batch,h04,hard,0.0,1.0,1.0,20,,,
+gemini-batch,h05,hard,0.0858,1.0,1.0,15,,,
+gemini-batch,h06,hard,,1.0,1.0,43,,,
+gemini-batch,h07,hard,0.0171,1.0,1.0,35,,,
+gemini-batch,h08,hard,,1.0,1.0,35,,,
+gemini-batch,h09,hard,0.0,1.0,1.0,14,,,
+gemini-batch,h10,hard,0.0019,1.0,1.0,23,,,
 nuqta-0.8b,c01,clean,0.0014,1.0,1.0,17,,,24.0
 nuqta-0.8b,c02,clean,0.0027,1.0,1.0,8,,,22.6
 nuqta-0.8b,c03,clean,0.0019,1.0,1.0,19,,,21.8

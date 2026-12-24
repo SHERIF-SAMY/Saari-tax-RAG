@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = Path(os.environ.get("SAARI_OCR_RUNS", ROOT / "data" / "ocr_runs"))
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+THINKING = os.environ.get("GEMINI_THINKING", "low")      # billed as output: 87% of the output tokens at the default level
 PRICE_IN, PRICE_OUT = 0.375, 1.875      # USD per million tokens, batch, until 31 Dec 2026 (then double)
 DONE = {"JOB_STATE_SUCCEEDED", "JOB_STATE_FAILED", "JOB_STATE_CANCELLED", "JOB_STATE_EXPIRED"}
 PROMPT = ("Transcribe all printed text on this page exactly as written, in reading order. Keep Arabic-Indic digits "
@@ -36,7 +37,8 @@ def write_requests(images, path):
         for img in images:
             f.write(json.dumps({"key": img.stem, "request": {"contents": [{"role": "user", "parts": [
                 {"inline_data": {"mime_type": "image/png", "data": base64.b64encode(img.read_bytes()).decode()}},
-                {"text": PROMPT}]}]}}, ensure_ascii=False) + "\n")
+                {"text": PROMPT}]}],
+                "generationConfig": {"thinkingConfig": {"thinkingLevel": THINKING}}}}, ensure_ascii=False) + "\n")
 
 
 def submit(run, folder):

@@ -29,6 +29,16 @@ Most of Gemini's CER comes from letterheads and repeated table headers that the 
 - **Digits need normalising.** Gemini mixes Persian (۲) and Arabic-Indic (٢) digits on the same page.
 - **Check the runtime before judging a model.** The Nuqta vision encoder gave garbled text on Vulkan with an RTX 3050 and 0.3% CER on the CPU, so `run.py` keeps it on the CPU.
 
+## Batch pilot
+
+Same 20 pages through the Batch API (`scripts/ocr_batch.py`) with a stricter prompt and default thinking:
+
+- Finished in about 4 minutes and cost $0.15. 87% of the output tokens were thinking.
+- Both dropped digits on the errata page came back, but the quoted typo was still "fixed".
+- Text pages fell from 100% to 98.1% of numbers: a clearly printed 2026 became 2020 on two pages, and article 43 became 42.
+- One page of published law was blocked with `RECITATION`, so a fallback engine is needed.
+- Every text page Gemini got wrong here was right in Nuqta 0.8B, and the other way round. Comparing the two engines would have caught each of these errors.
+
 ## Run
 
 ```
