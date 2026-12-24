@@ -3,28 +3,11 @@
 CER ignores spaces, punctuation and diacritics, and is skipped on table pages where cell order is ambiguous. Number scores compare every number on the page as a multiset:
 recall drops when a number is lost or misread, precision drops when a number is invented or misread.
 """
-import csv, json, re, statistics as st, sys
-from collections import Counter
+import csv, json, statistics as st, sys
 from rapidfuzz.distance import Levenshtein
-from common import DIGITS, HERE, PAGES, TRUTH, WORK, clean
+from common import HERE, PAGES, TRUTH, WORK, letters, numbers
 
 sys.stdout.reconfigure(encoding="utf-8")
-
-
-def base(t):
-    t = re.sub(r"<[^>]+>", " ", clean(t)).translate(DIGITS)
-    t = re.sub(r"[\u0610-\u061a\u064b-\u065f\u0670]", "", t)
-    return t.translate(str.maketrans("ىیک", "ييك"))
-
-
-def letters(t): return re.sub(r"[^\w]|_", "", base(t))
-def numbers(t):
-    """All numbers on a page. 666,000 and 666000 are the same number, 2,5 stays a decimal."""
-    out = Counter()
-    for n in re.findall(r"\d+(?:[.,٫٬]\d+)*", base(t)):
-        n = re.sub(r"[.,٫٬](?=\d{3}(?!\d))", "", n)
-        out[re.sub(r"[,٫٬]", ".", n)] += 1
-    return out
 
 
 rows = []
