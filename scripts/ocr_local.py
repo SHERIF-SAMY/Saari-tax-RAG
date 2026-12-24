@@ -35,11 +35,11 @@ def main(size, match="", limit=None):
     print(len(todo), "pages to read", flush=True)
     if not todo: return
     start, fails = time.time(), 0
-    server = engine.start_server(size)
+    server = engine.start_server(f"nuqta-{size}")
     try:
         for n, (r, dest) in enumerate(todo, 1):
             t = time.time()
-            try: text, meta = engine.nuqta(render(ROOT / "data" / "raw" / r["category"] / r["file"], int(r["page"])))
+            try: text, meta = engine.nuqta(render(ROOT / "data" / "raw" / r["category"] / r["file"], int(r["page"])), f"nuqta-{size}")
             except Exception as e:              # leave the page for the next run, but stop if the server is gone
                 fails += 1; print("failed", r["file"], r["page"], type(e).__name__, e, flush=True)
                 if server.poll() is not None or fails >= 5: sys.exit("stopping, run again to continue")
