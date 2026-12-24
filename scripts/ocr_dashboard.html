@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>متابعة الـ OCR</title>
+<style>
+:root{color-scheme:light;--page:#f5f5f4;--card:#fff;--ink:#191919;--soft:#666;--line:#e4e4e2;--track:#e9eef5;--s1:#257de0;--s2:#f47230;--good:#0aac23;--warn:#fbb315;--crit:#dc3c3d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--card:#191919;--ink:#efefef;--soft:#9c9c9c;--line:#303030;--track:#2a2f36;--s1:#338ced;--s2:#e76624}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:15px/1.6 "Segoe UI",Tahoma,sans-serif}
+main{max-width:1060px;margin:auto;padding:20px 16px 40px}header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 12px}.soft{color:var(--soft)}.ltr{direction:ltr;unicode-bidi:isolate}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:12px;min-width:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+.top{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}.hero{font-size:44px;line-height:1.1;font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;background:var(--s1);border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}.grid .card{margin:0}
+.v{font-size:24px;font-weight:600}.alert{border-inline-start:4px solid var(--warn)}.alert.crit{border-inline-start-color:var(--crit)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 90px 64px;gap:10px;align-items:center;padding:4px 0}.row .ltr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.num{font-variant-numeric:tabular-nums;text-align:left;direction:ltr}details summary{cursor:pointer;padding:6px 0;font-weight:600}
+svg{width:100%;height:190px;display:block;direction:ltr}svg text{fill:var(--soft);font-size:11px}.key span{margin-inline-end:16px}
+</style></head><body><main>
+<header><h1>متابعة الـ OCR</h1><div id="status" role="status">جاري التحميل…</div></header>
+<div id="alerts"></div><div id="body" hidden>
+<div class="card"><div class="top"><div><div class="hero num" id="pct" style="text-align:right"></div><div id="count"></div></div><div id="eta"></div></div>
+<div class="bar" style="margin:14px 0 8px;height:12px"><i id="pbar"></i></div><div class="soft" id="cur"></div></div>
+<div class="grid" id="tiles"></div>
+<div class="card"><h2>الحرارة آخر 30 دقيقة (°C)</h2><div class="key" id="key"></div><svg id="chart" role="img" aria-label="حرارة الجهاز وكارت الشاشة"></svg><div class="soft" id="tip">حرّك الماوس على الرسم لقراءة أي لحظة</div></div>
+<div class="two"><div class="card"><h2>الملفات</h2><div id="files"></div></div><div class="card"><h2>صفحات محتاجة مراجعة</h2><div id="bad"></div></div></div>
+</div></main><script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const has=v=>v!==null&&v!==undefined,dur=s=>{const m=Math.round(s/60),h=Math.floor(m/60);return h?`${h} س ${m%60} د`:`${m} د`};
+const names={'1_facilitation':'التيسيرات','2_base_laws':'القوانين الأصلية','3_amendments':'التعديلات'};let H=[],open=null;
+function tile(t,v,sub,p){return `<div class="card"><div class="soft">${t}</div><div class="v num" style="text-align:right">${v}</div>${has(p)?`<div class="bar" style="margin:6px 0"><i style="width:${Math.min(100,p)}%"></i></div>`:''}<div class="soft">${sub||''}</div></div>`}
+function draw(hover){const W=$('chart').clientWidth,h=190,L=30,R=8,T=8,B=22,s=[[1,'--s1'],[2,'--s2']],v=H.flatMap(p=>[p[1],p[2]]).filter(has);if(!v.length||!W)return;
+ $('chart').setAttribute('viewBox',`0 0 ${W} ${h}`);const lo=Math.floor((Math.min(...v)-3)/10)*10,hi=Math.ceil((Math.max(...v)+3)/10)*10,end=H.at(-1)[0],a=Math.min(H[0][0],end-60),x=t=>L+(t-a)/(end-a)*(W-L-R),y=q=>T+(hi-q)/(hi-lo)*(h-T-B);let o='';
+ for(let q=lo;q<=hi;q+=10)o+=`<line x1="${L}" x2="${W-R}" y1="${y(q)}" y2="${y(q)}" stroke="var(--line)"/><text x="${L-6}" y="${y(q)+4}" text-anchor="end">${q}</text>`;
+ const tm=t=>new Date(t*1000).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});o+=`<text x="${L}" y="${h-5}">${tm(a)}</text><text x="${W-R}" y="${h-5}" text-anchor="end">${tm(end)}</text>`;
+ for(const[i,c]of s){let d='',pen=false;for(const p of H){if(!has(p[i])){pen=false;continue}d+=`${pen?'L':'M'}${x(p[0]).toFixed(1)} ${y(p[i]).toFixed(1)}`;pen=true}o+=`<path d="${d}" fill="none" stroke="var(${c})" stroke-width="2" stroke-linejoin="round"/>`}
+ if(has(hover)){const t=a+(hover-L)/(W-L-R)*(end-a),p=H.reduce((m,q)=>Math.abs(q[0]-t)<Math.abs(m[0]-t)?q:m);o+=`<line x1="${x(p[0])}" x2="${x(p[0])}" y1="${T}" y2="${h-B}" stroke="var(--soft)"/>`;for(const[i,c]of s)if(has(p[i]))o+=`<circle cx="${x(p[0])}" cy="${y(p[i])}" r="4" fill="var(${c})" stroke="var(--card)" stroke-width="2"/>`;
+  $('tip').textContent=`${tm(p[0])}: الجهاز ${has(p[1])?p[1]+'°':'غير متاح'}، الكارت ${has(p[2])?p[2]+'°':'غير متاح'}`}$('chart').innerHTML=o}
+let hov=null;$('chart').onmousemove=e=>{hov=e.clientX-$('chart').getBoundingClientRect().left;draw(hov)};$('chart').onmouseleave=()=>{hov=null;$('tip').textContent='حرّك الماوس على الرسم لقراءة أي لحظة';draw()};onresize=()=>draw(hov);
+function show(d){const w=d.hw,g=w.gpu,done=d.total-d.left,stuck=d.running&&d.age>300;$('body').hidden=false;
+ const st=!d.left?['--good','خلص كل الصفحات']:stuck?['--warn',`شغال بس مفيش صفحة جديدة من ${dur(d.age)}`]:d.running?['--good','شغال']:['--crit','واقف'];
+ $('status').innerHTML=`<span class="dot" style="background:var(${st[0]})"></span><b>${st[1]}</b> <span class="soft">Nuqta ${d.size.toUpperCase()}</span>`;
+ const p=done/d.total*100;$('pct').textContent=p.toFixed(1)+'%';$('pbar').style.width=p+'%';const fin=d.files.filter(f=>f.done===f.total).length;
+ $('count').textContent=`${done} من ${d.total} صفحة، و${fin} من ${d.files.length} ملف`;
+ $('eta').innerHTML=d.running&&has(d.eta)&&d.left?`<div class="soft">الباقي تقريبًا</div><div class="v">${dur(d.eta)}</div><div class="soft">يخلص حوالي <span class="ltr">${new Date((d.time+d.eta)*1000).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`:'';
+ $('cur').innerHTML=d.current?`بيقرا دلوقتي: <span class="ltr">${esc(d.current.file)}</span> صفحة ${d.current.page}`:'';
+ const al=[],add=(c,t)=>al.push(`<div class="card alert ${c}">${c?'⛔':'⚠️'} ${t}</div>`);
+ if(has(w.zone_now)&&w.zone_now>=95)add('crit',`حرارة الجهاز ${w.zone_now}° عالية. ارفع اللاب عن السطح وافتح مجرى الهوا، ولو فضلت كده وقّف الـ OCR شوية.`);else if(has(w.zone_now)&&w.zone_now>=90)add('',`حرارة الجهاز ${w.zone_now}°، قريبة من الحد العالي. حسّن التهوية.`);
+ if(g&&g.temp>=83)add('crit',`حرارة كارت الشاشة ${g.temp}° عالية.`);
+ if(w.battery&&!w.battery.plugged)add('crit',`الشاحن مفصول والبطارية ${w.battery.percent}%.`);else if(w.battery&&w.battery.percent<=10)add('',`البطارية ${w.battery.percent}% رغم إن الشاحن موصل. لو الكهربا قطعت الجهاز هيقفل، والصفحات اللي خلصت محفوظة.`);
+ if(w.ram>=92)add('',`الرام مليانة ${w.ram}%. اقفل البرامج اللي مش محتاجها.`);if(w.disks&&w.disks.C<5)add('',`فاضل ${w.disks.C} جيجا بس على C.`);$('alerts').innerHTML=al.join('');
+ const b=w.battery;$('tiles').innerHTML=[tile('حرارة الجهاز',has(w.zone_now)?w.zone_now+'°':'غير متاحة','حساس اللوحة'),tile('حرارة الكارت',g&&has(g.temp)?g.temp+'°':'غير متاحة',g?`<span class="ltr">${esc(g.name.replace('NVIDIA GeForce ',''))}</span>`:''),
+  tile('شغل الكارت',g&&has(g.util)?g.util+'%':'-',g&&has(g.power)?g.power.toFixed(0)+' وات':'',g&&g.util),tile('رام الكارت',g?(g.mem/1024).toFixed(1)+' GB':'-',g?`من ${(g.total/1024).toFixed(0)} GB`:'',g&&g.mem/g.total*100),
+  tile('المعالج',Math.round(w.cpu)+'%','',w.cpu),tile('الرام',Math.round(w.ram)+'%',`من ${w.ram_total} GB`,w.ram),tile('سرعة الصفحة',has(d.avg)?d.avg.toFixed(0)+' ث':'-','متوسط آخر 30'),
+  tile('البطارية',b?b.percent+'%':'-',b?(b.plugged?'الشاحن موصل':'على البطارية'):'',b&&b.percent),tile('مساحة C',w.disks.C+' GB','فاضية'),tile('Nuqta 4B',d.engines['4b'],`من ${d.total} صفحة`,d.engines['4b']/d.total*100)].join('');
+ const z=H=d.history;$('key').innerHTML=`<span><i class="dot" style="background:var(--s1)"></i>الجهاز</span><span><i class="dot" style="background:var(--s2)"></i>كارت الشاشة</span>`;draw(hov);
+ const cats=Object.keys(names);if(open===null)open=new Set([(d.files.find(f=>f.done<f.total)||d.files[0]).cat]);
+ $('files').innerHTML=cats.map(c=>{const f=d.files.filter(q=>q.cat===c),a=f.reduce((s,q)=>s+q.done,0),t=f.reduce((s,q)=>s+q.total,0);return `<details data-c="${c}" ${open.has(c)?'open':''}><summary>${names[c]} <span class="soft">${a} من ${t} صفحة</span></summary>${f.map(q=>`<div class="row"><span class="ltr" title="${esc(q.file)}">${q.done===q.total?'✓ ':''}${esc(q.file.replace('.pdf',''))}</span><span class="bar"><i style="width:${q.done/q.total*100}%"></i></span><span class="num">${q.done}/${q.total}</span></div>`).join('')}</details>`}).join('');
+ document.querySelectorAll('details').forEach(e=>e.querySelector('summary').onclick=()=>{open.has(e.dataset.c)?open.delete(e.dataset.c):open.add(e.dataset.c)});
+ $('bad').innerHTML=d.bad.length?d.bad.map(q=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="ltr" title="${esc(q.file)}">${esc(q.file.replace('.pdf',''))} p${q.page}</span><span>${q.why}</span></div>`).join(''):'<span class="soft">مفيش لحد دلوقتي. ده بيمسك التكرار والنص القليل بس، مش الأرقام الغلط.</span>'}
+async function tick(){try{const r=await fetch('/api');if(!r.ok)throw 0;const d=await r.json();if(d.hw.disks)show(d)}catch(e){if(e instanceof TypeError&&!String(e.message).includes('fetch'))console.error(e);$('status').innerHTML='<span class="dot" style="background:var(--crit)"></span><b>الداشبورد مش متصل</b>'}setTimeout(tick,5000)}tick();
+</script></body></html>
