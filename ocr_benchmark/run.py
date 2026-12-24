@@ -1,6 +1,6 @@
 """Run one OCR engine over the benchmark pages.
 
-Usage: python ocr_benchmark/run.py {tesseract|nuqta-0.8b|nuqta-4b|qari-2b|qari-4b|gemini} [page ids...]
+Usage: python ocr_benchmark/run.py {tesseract|nuqta-0.8b|nuqta-4b|gemini} [page ids...]
 Finished pages are skipped, so a stopped run can be resumed.
 SAARI_LLAMA_ARGS adds llama-server options, for example "--device Vulkan1" to pick a GPU.
 Set SAARI_TOOLS to the folder holding models/, llama/, tess/ and tessdata/ (default D:/saari).
@@ -14,12 +14,8 @@ TOOLS = Path(os.environ.get("SAARI_TOOLS", "D:/saari"))
 PORT = 8099
 NUQTA_PROMPT = ("Transcribe the Arabic text in this image exactly as written. "
                 "Include only the diacritics (tashkeel) that are visible in the image.")
-# Prompts from the QARI model cards. 2b is Qari-OCR 0.2.2.1 (Qwen2-VL), 4b is 0.4.0 (Qwen3-VL).
-QARI_2B_PROMPT = ("Below is the image of one page of a document, as well as some raw textual content that was previously extracted "
-                  "for it. Just return the plain text representation of this document as if you were reading it naturally. Do not hallucinate.")
 LOCAL = {   # engine: (file prefix, quantisation, prompt)
-    "nuqta-0.8b": ("nuqta-ocr-0.8b", "Q8_0", NUQTA_PROMPT), "nuqta-4b": ("nuqta-ocr-4b", "Q4_K_M", NUQTA_PROMPT),
-    "qari-2b": ("qari-ocr-2b", "Q8_0", QARI_2B_PROMPT), "qari-4b": ("qari-ocr-4b", "Q4_K_M", "Free OCR.")}
+    "nuqta-0.8b": ("nuqta-ocr-0.8b", "Q8_0", NUQTA_PROMPT), "nuqta-4b": ("nuqta-ocr-4b", "Q4_K_M", NUQTA_PROMPT)}
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
 GEMINI_PROMPT = ("Transcribe all printed text on this page exactly as written, in reading order. Keep Arabic-Indic digits "
                  "as printed. Do not translate, correct, summarise or complete anything. If a word is unreadable write [?]. "

@@ -50,9 +50,14 @@ On the 16 text pages that every run returned:
 
 Planned pipeline: Gemini low and Nuqta 0.8B on every page, Gemini default only where their numbers disagree, and a person for what is left. The sample is small, so error rates need to be checked again on the full corpus.
 
-## QARI-OCR trial (incomplete)
+## Why not QARI-OCR
 
-Qari-OCR 0.2.2.1 (2B, full precision) was tried on a public Hugging Face demo. The free quota ended after 3 of 20 pages, so it is not in the results table. On those pages it read 13 of 37 numbers correctly, against 37 of 37 for both Nuqta 0.8B and Gemini. One page was a loop of a single digit, and on the 1980 scan article 65 became 25. The 4B version (0.4.0) has not been tested.
+QARI-OCR was considered and dropped. The project continues with Nuqta.
+
+- **Results were far lower.** Qari-OCR 0.2.2.1 (2B, full precision, on a public Hugging Face demo) read 13 of 37 numbers correctly. Nuqta 0.8B and Gemini both read 37 of 37 on the same pages. One page was a loop of a single digit, and on the 1980 scan article 65 became 25.
+- **It was trained on different data.** The model cards list a set of digital Arabic fonts for the 2B model and Islamic books for the 4B model (0.4.0), not scanned official gazettes. This is the likely reason for the gap, but it was not tested.
+
+Limits: the demo's free quota ended after 3 of 20 pages, so QARI is not in the results table, and the 4B model was not run.
 
 ## Run
 
