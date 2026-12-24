@@ -4,7 +4,9 @@ Read-only and only reachable from this computer. Needs psutil; the laptop temper
 """
 import csv, json, os, shutil, subprocess, sys, threading, time
 from collections import Counter, deque
+from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import groupby
 from pathlib import Path
 import psutil
 
@@ -59,6 +61,19 @@ def sample():
         time.sleep(5)
 
 
+@lru_cache(maxsize=None)
+def longest_run(path):
+    """Most times in a row the same word appears; finished pages never change."""
+    words = path.read_text(encoding="utf-8").replace("image here", "").split()
+    return max((len(list(g)) for _, g in groupby(words)), default=0)
+
+
+def problem(size, d):
+    page = OCR / f"nuqta-{size}" / Path(d["file"]).stem / f"{d['page']:03}.txt"
+    if d["finish"] != "stop" or (page.exists() and longest_run(page) >= 10): return "تكرار أو نص مقطوع"
+    if d["words"] < 15: return "نص قليل جدًا"
+
+
 def state():
     engines = {}
     for size in ("0.8b", "4b"):
@@ -76,8 +91,7 @@ def state():
     for c, f, p in PAGES: total[f] += 1; done[f] += (f, p) in log; cat[f] = c
     left = len(PAGES) - sum(done.values())
     current = next((dict(file=f, page=p) for c, f, p in PAGES if (f, p) not in log), None)
-    bad = [dict(file=d["file"], page=d["page"], why="تكرار أو نص مقطوع" if d["finish"] != "stop" else "نص قليل جدًا")
-           for d in log.values() if d["finish"] != "stop" or d["words"] < 15]
+    bad = [dict(file=d["file"], page=d["page"], why=why) for d in log.values() if (why := problem(size, d))]
     return dict(size=size, running=bool(run), age=round(time.time() - last) if last else None, avg=avg, left=left, total=len(PAGES),
                 eta=left * avg if avg else None, current=current if run else None, bad=bad,
                 engines={s: len(e[0]) for s, e in engines.items()},
