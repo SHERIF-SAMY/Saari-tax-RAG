@@ -62,12 +62,12 @@ def start_server(engine):
     p.terminate(); raise RuntimeError("server did not become ready")
 
 
-def gemini(img):
+def gemini(img, tries=6):
     env = dict(l.split("=", 1) for l in (HERE.parent / ".env").read_text(encoding="utf-8-sig").splitlines() if "=" in l and not l.startswith("#"))
     key = env.get("GEMINI_API_KEY", "").strip().strip("\"'")
     if not key: sys.exit("GEMINI_API_KEY is empty in .env")
     body = {"contents": [{"parts": [{"inline_data": {"mime_type": "image/png", "data": b64(img)}}, {"text": GEMINI_PROMPT}]}]}
-    for attempt in range(6):
+    for attempt in range(tries):
         try:
             d = post(f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent", body, {"x-goog-api-key": key}, 180)
             c = d["candidates"][0]
