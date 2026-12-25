@@ -1,0 +1,43 @@
+file,page,base,old,new,reason
+decision.no_.90.of_.2025.pdf,1,nuqta-4b,رقم ( ٩٠ ),قرار رئيس مصلحة الضرائب المصرية رقم ( ٩٠ ),lost title
+decision.no_.90.of_.2025.pdf,1,nuqta-4b,قانون ضريبة الدخل رقم (١١١),قانون ضريبة الدمغة رقم (١١١),wrong law name
+decision.no_.90.of_.2025.pdf,1,nuqta-4b,صدر في ٣ / ٣ / ٢٠٢٥,صدر في / ٣ / ٢٠٢٥,day is blank on the scan
+instructions.no_.17.of_.2025.pdf,2,nuqta-4b,بقصد بالضريبة,يقصد بالضريبة,misread word
+instructions.no_.17.of_.2025.pdf,2,nuqta-4b,فترة ضريبة،,فترة ضريبية،,misread word
+law.no_.149.150.151.of_.2026.retractation.pdf,1,gemini,,,"checked, no change"
+law.no_.149.150.151.of_.2026.retractation.pdf,2,gemini,٤٣، ٤٦ مكرراً،,٤٣، ٤٦ مكرراً ٣،,lost raised digit
+law.no_.149.150.151.of_.2026.retractation.pdf,2,gemini,٤٢، ٤٦ مكرراً،,٤٢، ٤٦ مكرراً ٣،,lost raised digit
+law.no_.149.150.151.of_.2026.retractation.pdf,2,gemini,"رقم المادة خطأ "" تُفرض ضريبة بسعر (٢,٥%) وبغير","رقم المادة خطأ "" تُفرض ضريبة بسعر (٢,٥%) ويغير",printed mistake was corrected
+mof.decision.no_.417.of_.2025.pdf,1,gemini,"
+ع.م /تشريع مالي/قرارات وزير/١/ ١/١- ٢٠٢٥/١٠/١١ ٠١:٢٥ م",,garbled print footer
+mof.decision.no_.417.of_.2025.pdf,2,nuqta-4b,(٣٤) مكرراً),(٣٤ مكرراً),bracket
+mof.decision.no_.417.of_.2025.pdf,2,nuqta-4b,(٤٥) مكرراً),(٤٥ مكرراً),bracket
+mof.decision.no_.417.of_.2025.pdf,2,nuqta-4b, ج.م. لتسريع ملئ القرارات ووزير / ٢ / ١ - ٢٠٢٥/١٠/١١ - ٠١:٢٥ م,,garbled print footer
+mof.decision.no_.417.of_.2025.pdf,3,gemini,صدر في: ٢٤/ ١٠ / ٢٠٢٥,صدر في: ٢٣/ ١٠ / ٢٠٢٥,handwritten number
+mof.decision.no_.417.of_.2025.pdf,3,gemini,"
+---
+ح.م /تشريع مالي/قرارات وزير/٣/ ٣/١- ٢٠٢٥/١٠/١١ ٠١:٢٥ م",,garbled print footer
+mof.decision.no_.418.of_.2025.pdf,1,nuqta-4b,يواقع ٣٦%,بواقع ٣٦%,misread word
+mof.decision.no_.418.of_.2025.pdf,1,nuqta-4b, م.س/ قرارات / جمارك/الوكيل الدائم مكتب فتى ١/١/٢٠٢١/٢٠٢٥/٢٠٢٠-٧:٠٤:٢٠ م,,garbled print footer
+mof.decision.no_.418.of_.2025.pdf,2,nuqta-4b,صدر في ٢٠٢٥/١٠/٢٦,صدر في ٢٠٢٥/١٠/٢٣,handwritten number
+mof.decision.no_.418.of_.2025.pdf,2,nuqta-4b, م.م/ قرارات / جمارك/الوكيل الدائم مكتب قفى /٢٠٢٥/١٠/٢٢-٠٧:٠٤:٢٠ م,,garbled print footer
+mof.qarar_.no_.450.of_.2026.pdf,1,nuqta-4b,رقم (٤٠٥),رقم (٤٥٠),handwritten number
+mof.qarar_.no_.450.of_.2026.pdf,4,nuqta-4b,لتهبة طيبة,تحية طيبة,misread word
+mof.qarar_.no_.450.of_.2026.pdf,4,nuqta-4b,الدفعة ورسم,الدمغة ورسم,misread word
+qarar_no.167_of_2025.pdf,1,nuqta-4b,رقم٦٧ لسنة,رقم ١٦٧ لسنة,handwritten number
+qarar_no.167_of_2025.pdf,1,nuqta-4b,صدر في: -١٠/,صدر في: ١٠/,stray dash
+the_tax_incentives_and_facilitation_guide.v1.pdf,1,nuqta-0.8b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,6,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,7,nuqta-0.8b,الخرزمة,الحزمة,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,14,nuqta-4b, وزارة المالية وزارة المراقب الضريبية ملاحظات أولًا,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,21,nuqta-4b,الجزء الأول,الحزمة الأولى,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,21,nuqta-4b,إزاي ه يتم,إزاي هيتم,split word
+the_tax_incentives_and_facilitation_guide.v1.pdf,21,nuqta-4b,وبكده ه يتم,وبكده هيتم,split word
+the_tax_incentives_and_facilitation_guide.v1.pdf,22,nuqta-0.8b,لجامعة الحوافز,لمبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,22,nuqta-0.8b,أ تبسطهالك,أبسطهالك,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,22,nuqta-0.8b,"من حجم الأعمال ٠,٠٠٠ جنيه حتى","من حجم الأعمال ٥٠٠,٠٠٠ جنيه حتى",wrong number
+the_tax_incentives_and_facilitation_guide.v1.pdf,24,nuqta-4b,هنتعبك,هتتعبك,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,28,nuqta-4b,(الحزمة الأولى) ٣٨,(الحزمة الأولى) ٢٨,wrong number
+the_tax_incentives_and_facilitation_guide.v1.pdf,28,nuqta-4b,أكبر بكثير,أكبر بكتير,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,30,nuqta-4b,كانوا يفضلوا,كانوا بيفضلوا,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,30,nuqta-4b,إتكمنا,إتكلمنا,misread word
