@@ -10,14 +10,16 @@ A unit longer than MAX_WORDS is cut between paragraphs. Its parts share "unit", 
 can be given to the model when one part is found. Tables are never cut, except the errata.
 
 The run fails if a word is lost or repeated, or if a quote in eval/questions.jsonl is not inside one chunk.
+Official corrections (data/errata.csv) are applied last, and the published text is kept in "original".
 Writes data/chunks.jsonl. Document facts (type, rank, dates) come from data/documents.csv.
 """
-import csv
 import json
 import re
 import statistics
 from collections import Counter
 from pathlib import Path
+
+from versions import rows
 
 ROOT = Path(__file__).resolve().parent.parent
 MD, OUT = ROOT / 'data/md', ROOT / 'data/chunks.jsonl'
@@ -146,10 +148,37 @@ def build(doc, text):
                 'doc': doc['file'], 'type': doc['type'], 'rank': int(doc['rank']),
                 'cite': cite.translate(DIGITS), 'law': law, 'heading': heading,
                 'pages': sorted({p for _, ps in part for p in ps}),
-                'published': doc['published'] or None, 'effective': doc['effective'] or None,
+                'issued': doc['issued'] or None, 'published': doc['published'] or None, 'effective': doc['effective'] or None,
                 'context': ' > '.join(x for x in above + [cite.translate(DIGITS)] if x and x != cite),
                 'text': '\n\n'.join(b for b, _ in part)})
     return chunks, left
+
+
+def plain(text):
+    """One spelling for text of the errata and of the laws: no marks, no difference between ى and ي."""
+    text = re.sub(r'[\u064b-\u0652"]', '', text).replace('ى', 'ي').replace('%', '٪')
+    return ' '.join(re.sub(r'\s*([-/])\s*', r' \1 ', text).split())
+
+
+def apply_errata(chunks):
+    """Correct the published text. Each edit must match the errata itself, and every errata row must be used."""
+    tables = {c['id']: [plain(x) for x in c['text'].split('الصواب:')] for c in chunks if c['type'] == 'errata'}
+    edits = rows('errata.csv')
+    for e in edits:
+        wrong, right = tables[e['source']]
+        assert plain(e['old']) in wrong and plain(e['new']) in right, f"not what the errata says: {e['old']} -> {e['new']}"
+        hits = [c for c in chunks if c['unit'] == e['unit'] and e['old'] in c[e['field']]]
+        assert e['field'] == 'heading' or len(hits) == 1 and hits[0]['text'].count(e['old']) == 1, f"must match once: {e['old']}"
+        assert hits, f"not found: {e['old']}"
+        for c in hits:
+            c.setdefault('original', {}).setdefault(e['field'], c[e['field']])
+            c['corrected_by'] = e['source']
+            c[e['field']] = c[e['field']].replace(e['old'], e['new'])
+            if e['field'] == 'heading':
+                for field in ('cite', 'context'):
+                    c[field] = c[field].replace(e['old'].translate(DIGITS), e['new'].translate(DIGITS))
+    assert {e['source'] for e in edits} == set(tables), 'an errata row was not applied'
+    return len(edits)
 
 
 def words(text):
@@ -176,7 +205,7 @@ def check_quotes(chunks):
     n = 0
     for q in questions.values():
         for s in q['sources'] if isinstance(q['sources'], list) else []:
-            hits = [c for c in chunks if c['doc'] == s['doc'] and s['page'] in c['pages'] and squash(s['quote']) in squash(c['text'])]
+            hits = [c for c in chunks if c['doc'] == s['doc'] and s['page'] in c['pages'] and squash(s['quote']) in squash(c.get('original', {}).get('text', c['text']))]
             assert hits, f"{q['id']}: quote is not inside one chunk: {s['quote']}"
             n += 1
     return n
@@ -184,15 +213,16 @@ def check_quotes(chunks):
 
 if __name__ == '__main__':
     every, dropped = [], 0
-    for doc in csv.DictReader((ROOT / 'data/documents.csv').open(encoding='utf-8')):
+    for doc in rows('documents.csv'):
         text = next(MD.glob(f"*/{doc['file']}.md")).read_text(encoding='utf-8')
         chunks, left = build(doc, text)
         check_words(doc, text, chunks, left)
         dropped += count(' '.join(left))
         print(f"{doc['key']:22}{len(chunks):4} chunks, left out {count(' '.join(left))} words")
         every += chunks
+    corrections = apply_errata(every)
     quotes = check_quotes(every)
     OUT.write_text('\n'.join(json.dumps(c, ensure_ascii=False) for c in every) + '\n', encoding='utf-8', newline='\n')
     sizes = sorted(count(c['text']) for c in every)
     print(f'{len(every)} chunks, words: median {statistics.median(sizes)}, max {sizes[-1]}, under 15: {sum(s < 15 for s in sizes)}')
-    print(f'{dropped} words left out, {quotes} evaluation quotes found')
+    print(f'{dropped} words left out, {quotes} evaluation quotes found, {corrections} official corrections applied')

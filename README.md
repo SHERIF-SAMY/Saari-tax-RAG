@@ -2,7 +2,7 @@
 
 Version-aware Arabic RAG for Egyptian tax law. The goal: answers that cite the exact article and say whether it is still in force.
 
-> **Status: work in progress.** The corpus is collected and measured. OCR, retrieval and the API are not built yet.
+> **Status: work in progress.** The facilitation packages are extracted, split into article-level chunks and versioned, with a 61-question evaluation set. The base laws, retrieval and the API are not done yet.
 
 *Saari* is the Arabic word for a law that is "in force".
 
@@ -35,8 +35,8 @@ python scripts/inventory.py data/raw
 
 - [x] Collect and measure the corpus
 - [ ] OCR benchmark and text extraction
-- [ ] Article-level chunking with validity dates
-- [ ] Evaluation set
+- [x] Article-level chunking with validity dates (facilitation packages)
+- [x] Evaluation set (first version)
 - [ ] Hybrid retrieval with reranking
 - [ ] Cited answers that decline when unsure
 - [ ] API, web interface and deployment
