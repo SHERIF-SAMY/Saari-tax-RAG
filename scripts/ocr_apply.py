@@ -1,4 +1,4 @@
-"""Build the checked text of the disputed pages from data/ocr_fixes.csv.
+"""Build the checked text of the facilitation pages from data/ocr_fixes.csv.
 
 python scripts/ocr_apply.py
 

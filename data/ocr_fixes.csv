@@ -2,8 +2,18 @@ file,page,base,old,new,reason
 decision.no_.90.of_.2025.pdf,1,nuqta-4b,رقم ( ٩٠ ),قرار رئيس مصلحة الضرائب المصرية رقم ( ٩٠ ),lost title
 decision.no_.90.of_.2025.pdf,1,nuqta-4b,قانون ضريبة الدخل رقم (١١١),قانون ضريبة الدمغة رقم (١١١),wrong law name
 decision.no_.90.of_.2025.pdf,1,nuqta-4b,صدر في ٣ / ٣ / ٢٠٢٥,صدر في / ٣ / ٢٠٢٥,day is blank on the scan
+instructions.no_.17.of_.2025.pdf,1,nuqta-4b,,,"checked, no change"
 instructions.no_.17.of_.2025.pdf,2,nuqta-4b,بقصد بالضريبة,يقصد بالضريبة,misread word
 instructions.no_.17.of_.2025.pdf,2,nuqta-4b,فترة ضريبة،,فترة ضريبية،,misread word
+instructions.no_.17.of_.2025.pdf,3,nuqta-4b,,,"checked, no change"
+instructions.no_.25.of_.2025.pdf,1,nuqta-4b,وتوحيذا,وتوحيدا,misread word
+instructions.no_.25.of_.2025.pdf,1,nuqta-4b,( ٤ ) ، ٨ ),( ٤ ، ٨ ),bracket
+instructions.no_.25.of_.2025.pdf,2,nuqta-4b,رقمي (٤ )، (٥),رقمي (٤ ، ٥),bracket
+instructions.no_.25.of_.2025.pdf,2,nuqta-4b,(٧) الفقرة الثالثة),(٧ الفقرة الثالثة),bracket
+instructions.no_.25.of_.2025.pdf,2,nuqta-4b,(٧) الفقرتين,(٧ الفقرتين,bracket
+instructions.no_.25.of_.2025.pdf,3,nuqta-4b,استئزال,استنزال,misread word
+instructions.no_.25.of_.2025.pdf,3,nuqta-4b,العال رضي,العال راضي,misread word
+instructions.no_.25.of_.2025.pdf,3,nuqta-4b,صدر في: ٢٠٢٥/,صدر في: / / ٢٠٢٥,day and month are blank on the scan
 law.no_.149.150.151.of_.2026.retractation.pdf,1,gemini,,,"checked, no change"
 law.no_.149.150.151.of_.2026.retractation.pdf,2,gemini,٤٣، ٤٦ مكرراً،,٤٣، ٤٦ مكرراً ٣،,lost raised digit
 law.no_.149.150.151.of_.2026.retractation.pdf,2,gemini,٤٢، ٤٦ مكرراً،,٤٢، ٤٦ مكرراً ٣،,lost raised digit
@@ -21,23 +31,92 @@ mof.decision.no_.418.of_.2025.pdf,1,nuqta-4b,يواقع ٣٦%,بواقع ٣٦%,m
 mof.decision.no_.418.of_.2025.pdf,1,nuqta-4b, م.س/ قرارات / جمارك/الوكيل الدائم مكتب فتى ١/١/٢٠٢١/٢٠٢٥/٢٠٢٠-٧:٠٤:٢٠ م,,garbled print footer
 mof.decision.no_.418.of_.2025.pdf,2,nuqta-4b,صدر في ٢٠٢٥/١٠/٢٦,صدر في ٢٠٢٥/١٠/٢٣,handwritten number
 mof.decision.no_.418.of_.2025.pdf,2,nuqta-4b, م.م/ قرارات / جمارك/الوكيل الدائم مكتب قفى /٢٠٢٥/١٠/٢٢-٠٧:٠٤:٢٠ م,,garbled print footer
+mof.decision.no_.420.of_.2025.pdf,1,nuqta-4b, الممسوحة ضويًا ب CamScanner,,scanner footer
+mof.decision.no_.420.of_.2025.pdf,2,nuqta-4b,,,"checked, no change"
 mof.qarar_.no_.450.of_.2026.pdf,1,nuqta-4b,رقم (٤٠٥),رقم (٤٥٠),handwritten number
+mof.qarar_.no_.450.of_.2026.pdf,2,nuqta-4b,المالية إبراهيم أحمد,المالية أحمد,signature read as a name
+mof.qarar_.no_.450.of_.2026.pdf,3,nuqta-4b,,,"checked, no change"
 mof.qarar_.no_.450.of_.2026.pdf,4,nuqta-4b,لتهبة طيبة,تحية طيبة,misread word
 mof.qarar_.no_.450.of_.2026.pdf,4,nuqta-4b,الدفعة ورسم,الدمغة ورسم,misread word
+nmwdhj_1_tysyrat_tlb_tswyt_nza_0.pdf,1,nuqta-4b,واقع اخر ربط:,واقع اخر ربط: سنه آخر ربط:,lost field
+nmwdhj_1_tysyrat_tlb_tswyt_nza_0.pdf,1,nuqta-4b,(*)إملا,(**)يملا,misread word
+nmwdhj_1_tysyrat_tlb_tswyt_nza_0.pdf,1,nuqta-4b,(*) يملأ,(*) يملا,misread word
+nmwdhj_2_tysyrat_tlb_mhasbt_n_tsrf_qary_-arbah_rasmalyt_0.pdf,1,nuqta-4b,,,"checked, no change"
 qarar_no.167_of_2025.pdf,1,nuqta-4b,رقم٦٧ لسنة,رقم ١٦٧ لسنة,handwritten number
 qarar_no.167_of_2025.pdf,1,nuqta-4b,صدر في: -١٠/,صدر في: ١٠/,stray dash
 the_tax_incentives_and_facilitation_guide.v1.pdf,1,nuqta-0.8b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,2,nuqta-4b,أتولدت,إتولدت,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,2,nuqta-4b,وروية جديدة,ورؤية جديدة,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,2,nuqta-4b,الأفضل دائما,الأفضل دايمًا,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,3,nuqta-4b,(الحمزة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,3,nuqta-4b, وزارة المالية مجلس الضرائب المصري معاليه، أوفد,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,4,nuqta-4b,(الحرمة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,5,nuqta-4b,هيجصل,هيحصل,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,5,nuqta-4b,مش هتحاسب,مش هتتحاسب,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,5,nuqta-4b,ميلادك كمول,ميلادك كممول,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,6,nuqta-4b,,,"checked, no change"
 the_tax_incentives_and_facilitation_guide.v1.pdf,7,nuqta-0.8b,الخرزمة,الحزمة,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,8,nuqta-4b,٨ ولو كان,٨ في أي مزايا اخرى يوفرها القانون الجديد؟ ولو كان,lost title
+the_tax_incentives_and_facilitation_guide.v1.pdf,8,nuqta-4b,وتقلل الفترة,وتقفل الفترة,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,8,nuqta-4b,إنه يقدم,إنه بيقدم,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,8,nuqta-4b,وهاساعد,وهتساعد,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,9,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,10,nuqta-4b,(المحزمة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,10,nuqta-4b,هل القانون يقدم,هل القانون بيقدم,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,10,nuqta-4b,أكثر من ٥,أكتر من ٥,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,11,nuqta-4b,الجديد يمثل,الجديد بيمثل,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,11,nuqta-4b,واحد يمارس,واحد بيمارس,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,11,nuqta-4b,المزايا الكثير,المزايا الكتير,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,12,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,13,nuqta-4b,(المحزمة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,13,nuqta-4b, - وزارة المالية - منصة الضرائب المصداق أولًا -,,invented logo text
 the_tax_incentives_and_facilitation_guide.v1.pdf,14,nuqta-4b, وزارة المالية وزارة المراقب الضريبية ملاحظات أولًا,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,15,nuqta-4b, وزارة المالية هيئة الضرائب المصرية مملكة أبها,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,15,nuqta-4b,يبتنفذ,بيتنفذ,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,16,nuqta-4b,هيئة إزاى,هيتم إزاى,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,17,nuqta-4b,(الخزمة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,17,nuqta-4b,وإلترمت,وإلتزمت,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,18,nuqta-4b,١. غير مطالب,١. انت غير مطالب,lost word
+the_tax_incentives_and_facilitation_guide.v1.pdf,19,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,20,nuqta-4b,(الحمزة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,20,nuqta-4b,وهتحاسب,وهتتحاسب,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,21,nuqta-4b,الجزء الأول,الحزمة الأولى,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,21,nuqta-4b,إزاي ه يتم,إزاي هيتم,split word
 the_tax_incentives_and_facilitation_guide.v1.pdf,21,nuqta-4b,وبكده ه يتم,وبكده هيتم,split word
 the_tax_incentives_and_facilitation_guide.v1.pdf,22,nuqta-0.8b,لجامعة الحوافز,لمبادرة الحوافز,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,22,nuqta-0.8b,أ تبسطهالك,أبسطهالك,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,22,nuqta-0.8b,"من حجم الأعمال ٠,٠٠٠ جنيه حتى","من حجم الأعمال ٥٠٠,٠٠٠ جنيه حتى",wrong number
+the_tax_incentives_and_facilitation_guide.v1.pdf,23,nuqta-4b,سنوات بكد يكون,سنوات بكده يكون,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,24,nuqta-4b,هنتعبك,هتتعبك,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,25,nuqta-4b, وزارة المالية مصلحة الضرائب المصرية صفحات أول,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,26,nuqta-4b,إتلمنا,إتكلمنا,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,26,nuqta-4b,هنجسب,هنحسب,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,27,nuqta-4b,مبادرة الخوافز,مبادرة الحوافز,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,28,nuqta-4b,(الحزمة الأولى) ٣٨,(الحزمة الأولى) ٢٨,wrong number
 the_tax_incentives_and_facilitation_guide.v1.pdf,28,nuqta-4b,أكبر بكثير,أكبر بكتير,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,29,nuqta-4b,,,"checked, no change"
 the_tax_incentives_and_facilitation_guide.v1.pdf,30,nuqta-4b,كانوا يفضلوا,كانوا بيفضلوا,misread word
 the_tax_incentives_and_facilitation_guide.v1.pdf,30,nuqta-4b,إتكمنا,إتكلمنا,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,31,nuqta-4b, وزارة المالية-صندوق الضرائب المصرية-مصلحتك أولاً,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,32,nuqta-4b,مبادرة الخوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,32,nuqta-4b,تسهيلات تائية,تسهيلات تانية,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,32,nuqta-4b,تيسيرات تائية,تيسيرات تانية,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,33,nuqta-4b,مبادرة الخوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,34,nuqta-4b,مبادرة المحوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,35,nuqta-4b,مبادرة الخوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,36,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,37,nuqta-4b,لبادرة,لمبادرة,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,38,nuqta-4b,مبادرة الخوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,39,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,40,nuqta-4b,,,"checked, no change"
+the_tax_incentives_and_facilitation_guide.v1.pdf,41,nuqta-4b,مبادرة المحوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,42,nuqta-4b,(الحمزة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,43,nuqta-4b,مبادرة الخوافز,مبادرة الحوافز,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,44,nuqta-4b,(الحمزة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,45,nuqta-4b,٤٥ كمان,٤٥ وكمان,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,45,nuqta-4b,نوجد قواعد,نوحد قواعد,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,46,nuqta-4b,(الحمزة الأولى),(الحزمة الأولى),misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,47,nuqta-4b, وزارة المالية-م المالية المصرية- صندوق أولاد,,invented logo text
+the_tax_incentives_and_facilitation_guide.v1.pdf,47,nuqta-4b,نظام يشجع,نظام بيشجع,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,47,nuqta-4b,الزهاردة,النهاردة,misread word
+the_tax_incentives_and_facilitation_guide.v1.pdf,48,nuqta-4b, وزارة المالية هيئة الضرائب المصرية صفحات أولًا,,invented logo text
