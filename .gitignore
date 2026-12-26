@@ -32,3 +32,6 @@ eval/review.md
 
 # Built by scripts/chunks.py
 data/chunks.jsonl
+
+# Built by scripts/embed.py
+data/vectors/

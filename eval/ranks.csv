@@ -1,0 +1,781 @@
+method,id,group,source,rank
+BM25: words as written,d01,formal Arabic,law-6-2025#10,8
+BM25: words as written,d02,formal Arabic,law-7-2025#2,1
+BM25: words as written,d03,formal Arabic,law-149-2026#2,1
+BM25: words as written,d04,formal Arabic,law-151-2026#14,1
+BM25: words as written,d05,formal Arabic,law-148-2026#1,1
+BM25: words as written,d06,formal Arabic,law-150-2026#4,1
+BM25: words as written,d07,formal Arabic,decision-420-2025#3,2
+BM25: words as written,d08,formal Arabic,law-153-2026#2,1
+BM25: words as written,d09,formal Arabic,law-154-2026#1,1
+BM25: words as written,d10,formal Arabic,law-6-2025#12,5
+BM25: words as written,l01,everyday Arabic,law-6-2025#5,
+BM25: words as written,l02,everyday Arabic,law-6-2025#10,30
+BM25: words as written,l03,everyday Arabic,law-6-2025#4,32
+BM25: words as written,t01,formal Arabic,decision-167-2025#1,90
+BM25: words as written,t01,formal Arabic,law-5-2025#6,65
+BM25: words as written,t02,formal Arabic,decision-167-2025#1,90
+BM25: words as written,t02,formal Arabic,law-5-2025#6,65
+BM25: words as written,t03,formal Arabic,law-152-2026#1,5
+BM25: words as written,t04,formal Arabic,law-152-2026#1,5
+BM25: words as written,t05,formal Arabic,errata-2026#4,56
+BM25: words as written,t05,formal Arabic,law-151-2026#3,20
+BM25: words as written,t06,formal Arabic,errata-2026#7,1
+BM25: words as written,t06,formal Arabic,law-151-2026#15,19
+BM25: words as written,t07,formal Arabic,law-151-2026#15,1
+BM25: words as written,t08,formal Arabic,law-151-2026#17,5
+BM25: words as written,c01,formal Arabic,instructions-17-2025#8,1
+BM25: words as written,c01,formal Arabic,law-5-2025#7,7
+BM25: words as written,c02,formal Arabic,instructions-25-2025#10,1
+BM25: words as written,c02,formal Arabic,law-5-2025#7,85
+BM25: words as written,c03,formal Arabic,instructions-17-2025#9,7
+BM25: words as written,c03,formal Arabic,law-5-2025#7,5
+BM25: words as written,c04,formal Arabic,decision-167-2025#1,29
+BM25: words as written,c04,formal Arabic,law-5-2025#2,5
+BM25: words as written,c05,everyday Arabic,guide-services#39,20
+BM25: words as written,c05,everyday Arabic,law-6-2025#1,9
+BM25: words as written,c05,everyday Arabic,law-6-2025#10,13
+BM25: words as written,e01,English,law-6-2025#10,
+BM25: words as written,e02,English,law-149-2026#2,
+BM25: words as written,e03,English,law-151-2026#14,
+BM25: words as written,e04,English,law-152-2026#1,
+BM25: words as written,e05,English,instructions-17-2025#8,
+BM25: words as written,e05,English,law-5-2025#7,
+BM25: words as written,e06,English,law-151-2026#8,
+BM25: words as written,e07,English,law-151-2026#4,
+BM25: words as written,e08,English,law-151-2026#4,
+BM25: words as written,e09,English,guide-package-1#36,
+BM25: words as written,s01,everyday Arabic,decision-167-2025#1,141
+BM25: words as written,s01,everyday Arabic,law-5-2025#2,65
+BM25: words as written,s01,everyday Arabic,law-6-2025#1,22
+BM25: words as written,s01,everyday Arabic,law-6-2025#10,9
+BM25: words as written,s02,English,law-6-2025#10,
+BM25: words as written,s03,everyday Arabic,errata-2026#4,29
+BM25: words as written,s03,everyday Arabic,law-151-2026#3,64
+BM25: words as written,s04,everyday Arabic,law-151-2026#3,24
+BM25: words as written,s05,everyday Arabic,instructions-17-2025#11,6
+BM25: words as written,s05,everyday Arabic,law-7-2025#2,5
+BM25: words as written,s06,everyday Arabic,law-149-2026#2,11
+BM25: words as written,s06,everyday Arabic,law-149-2026#4,107
+BM25: words as written,s07,everyday Arabic,law-6-2025#10,
+BM25: words as written,s08,everyday Arabic,law-153-2026#2,33
+BM25: words as written,s09,everyday Arabic,guide-package-1#16,42
+BM25: words as written,s09,everyday Arabic,law-6-2025#8,110
+BM25: words as written,f01,follow-up,decision-420-2025#1,
+BM25: words as written,f01,follow-up,guide-services#1,
+BM25: words as written,f01,follow-up,guide-services#2,
+BM25: words as written,f01,follow-up,guide-services#3,
+BM25: words as written,f02,follow-up,decision-420-2025#2,
+BM25: words as written,f02,follow-up,guide-services#36,
+BM25: words as written,f03,follow-up,guide-services#31,
+BM25: words as written,f04,follow-up,law-6-2025#10,14
+BM25: words as written,f06,follow-up,guide-services#28,
+BM25: words as written,f06,follow-up,instructions-17-2025#11,
+BM25: words as written,f07,follow-up,guide-services#30,3
+BM25: words as written,f07,follow-up,law-149-2026#4,45
+BM25: words as written,f08,follow-up,law-6-2025#10,3
+BM25: words as written,f09,follow-up,law-153-2026#2,
+BM25: words as written,f10,follow-up,decision-450-2026#1,
+BM25: words as written,f10,follow-up,law-152-2026#1,
+BM25: one spelling,d01,formal Arabic,law-6-2025#10,2
+BM25: one spelling,d02,formal Arabic,law-7-2025#2,1
+BM25: one spelling,d03,formal Arabic,law-149-2026#2,1
+BM25: one spelling,d04,formal Arabic,law-151-2026#14,1
+BM25: one spelling,d05,formal Arabic,law-148-2026#1,1
+BM25: one spelling,d06,formal Arabic,law-150-2026#4,1
+BM25: one spelling,d07,formal Arabic,decision-420-2025#3,1
+BM25: one spelling,d08,formal Arabic,law-153-2026#2,1
+BM25: one spelling,d09,formal Arabic,law-154-2026#1,1
+BM25: one spelling,d10,formal Arabic,law-6-2025#12,7
+BM25: one spelling,l01,everyday Arabic,law-6-2025#5,
+BM25: one spelling,l02,everyday Arabic,law-6-2025#10,16
+BM25: one spelling,l03,everyday Arabic,law-6-2025#4,35
+BM25: one spelling,t01,formal Arabic,decision-167-2025#1,12
+BM25: one spelling,t01,formal Arabic,law-5-2025#6,59
+BM25: one spelling,t02,formal Arabic,decision-167-2025#1,12
+BM25: one spelling,t02,formal Arabic,law-5-2025#6,59
+BM25: one spelling,t03,formal Arabic,law-152-2026#1,3
+BM25: one spelling,t04,formal Arabic,law-152-2026#1,3
+BM25: one spelling,t05,formal Arabic,errata-2026#4,61
+BM25: one spelling,t05,formal Arabic,law-151-2026#3,18
+BM25: one spelling,t06,formal Arabic,errata-2026#7,1
+BM25: one spelling,t06,formal Arabic,law-151-2026#15,26
+BM25: one spelling,t07,formal Arabic,law-151-2026#15,1
+BM25: one spelling,t08,formal Arabic,law-151-2026#17,1
+BM25: one spelling,c01,formal Arabic,instructions-17-2025#8,1
+BM25: one spelling,c01,formal Arabic,law-5-2025#7,16
+BM25: one spelling,c02,formal Arabic,instructions-25-2025#10,1
+BM25: one spelling,c02,formal Arabic,law-5-2025#7,97
+BM25: one spelling,c03,formal Arabic,instructions-17-2025#9,2
+BM25: one spelling,c03,formal Arabic,law-5-2025#7,10
+BM25: one spelling,c04,formal Arabic,decision-167-2025#1,5
+BM25: one spelling,c04,formal Arabic,law-5-2025#2,2
+BM25: one spelling,c05,everyday Arabic,guide-services#39,49
+BM25: one spelling,c05,everyday Arabic,law-6-2025#1,7
+BM25: one spelling,c05,everyday Arabic,law-6-2025#10,12
+BM25: one spelling,e01,English,law-6-2025#10,
+BM25: one spelling,e02,English,law-149-2026#2,
+BM25: one spelling,e03,English,law-151-2026#14,
+BM25: one spelling,e04,English,law-152-2026#1,1
+BM25: one spelling,e05,English,instructions-17-2025#8,8
+BM25: one spelling,e05,English,law-5-2025#7,
+BM25: one spelling,e06,English,law-151-2026#8,
+BM25: one spelling,e07,English,law-151-2026#4,
+BM25: one spelling,e08,English,law-151-2026#4,
+BM25: one spelling,e09,English,guide-package-1#36,
+BM25: one spelling,s01,everyday Arabic,decision-167-2025#1,175
+BM25: one spelling,s01,everyday Arabic,law-5-2025#2,84
+BM25: one spelling,s01,everyday Arabic,law-6-2025#1,26
+BM25: one spelling,s01,everyday Arabic,law-6-2025#10,9
+BM25: one spelling,s02,English,law-6-2025#10,12
+BM25: one spelling,s03,everyday Arabic,errata-2026#4,32
+BM25: one spelling,s03,everyday Arabic,law-151-2026#3,72
+BM25: one spelling,s04,everyday Arabic,law-151-2026#3,27
+BM25: one spelling,s05,everyday Arabic,instructions-17-2025#11,10
+BM25: one spelling,s05,everyday Arabic,law-7-2025#2,5
+BM25: one spelling,s06,everyday Arabic,law-149-2026#2,13
+BM25: one spelling,s06,everyday Arabic,law-149-2026#4,52
+BM25: one spelling,s07,everyday Arabic,law-6-2025#10,
+BM25: one spelling,s08,everyday Arabic,law-153-2026#2,38
+BM25: one spelling,s09,everyday Arabic,guide-package-1#16,54
+BM25: one spelling,s09,everyday Arabic,law-6-2025#8,150
+BM25: one spelling,f01,follow-up,decision-420-2025#1,
+BM25: one spelling,f01,follow-up,guide-services#1,
+BM25: one spelling,f01,follow-up,guide-services#2,
+BM25: one spelling,f01,follow-up,guide-services#3,
+BM25: one spelling,f02,follow-up,decision-420-2025#2,
+BM25: one spelling,f02,follow-up,guide-services#36,
+BM25: one spelling,f03,follow-up,guide-services#31,
+BM25: one spelling,f04,follow-up,law-6-2025#10,10
+BM25: one spelling,f06,follow-up,guide-services#28,
+BM25: one spelling,f06,follow-up,instructions-17-2025#11,
+BM25: one spelling,f07,follow-up,guide-services#30,3
+BM25: one spelling,f07,follow-up,law-149-2026#4,48
+BM25: one spelling,f08,follow-up,law-6-2025#10,3
+BM25: one spelling,f09,follow-up,law-153-2026#2,
+BM25: one spelling,f10,follow-up,decision-450-2026#1,
+BM25: one spelling,f10,follow-up,law-152-2026#1,
+BM25: light stemming,d01,formal Arabic,law-6-2025#10,2
+BM25: light stemming,d02,formal Arabic,law-7-2025#2,5
+BM25: light stemming,d03,formal Arabic,law-149-2026#2,1
+BM25: light stemming,d04,formal Arabic,law-151-2026#14,1
+BM25: light stemming,d05,formal Arabic,law-148-2026#1,1
+BM25: light stemming,d06,formal Arabic,law-150-2026#4,1
+BM25: light stemming,d07,formal Arabic,decision-420-2025#3,1
+BM25: light stemming,d08,formal Arabic,law-153-2026#2,1
+BM25: light stemming,d09,formal Arabic,law-154-2026#1,1
+BM25: light stemming,d10,formal Arabic,law-6-2025#12,3
+BM25: light stemming,l01,everyday Arabic,law-6-2025#5,71
+BM25: light stemming,l02,everyday Arabic,law-6-2025#10,10
+BM25: light stemming,l03,everyday Arabic,law-6-2025#4,82
+BM25: light stemming,t01,formal Arabic,decision-167-2025#1,19
+BM25: light stemming,t01,formal Arabic,law-5-2025#6,12
+BM25: light stemming,t02,formal Arabic,decision-167-2025#1,19
+BM25: light stemming,t02,formal Arabic,law-5-2025#6,12
+BM25: light stemming,t03,formal Arabic,law-152-2026#1,1
+BM25: light stemming,t04,formal Arabic,law-152-2026#1,1
+BM25: light stemming,t05,formal Arabic,errata-2026#4,1
+BM25: light stemming,t05,formal Arabic,law-151-2026#3,4
+BM25: light stemming,t06,formal Arabic,errata-2026#7,1
+BM25: light stemming,t06,formal Arabic,law-151-2026#15,35
+BM25: light stemming,t07,formal Arabic,law-151-2026#15,1
+BM25: light stemming,t08,formal Arabic,law-151-2026#17,1
+BM25: light stemming,c01,formal Arabic,instructions-17-2025#8,1
+BM25: light stemming,c01,formal Arabic,law-5-2025#7,9
+BM25: light stemming,c02,formal Arabic,instructions-25-2025#10,1
+BM25: light stemming,c02,formal Arabic,law-5-2025#7,107
+BM25: light stemming,c03,formal Arabic,instructions-17-2025#9,1
+BM25: light stemming,c03,formal Arabic,law-5-2025#7,6
+BM25: light stemming,c04,formal Arabic,decision-167-2025#1,4
+BM25: light stemming,c04,formal Arabic,law-5-2025#2,1
+BM25: light stemming,c05,everyday Arabic,guide-services#39,13
+BM25: light stemming,c05,everyday Arabic,law-6-2025#1,31
+BM25: light stemming,c05,everyday Arabic,law-6-2025#10,8
+BM25: light stemming,e01,English,law-6-2025#10,
+BM25: light stemming,e02,English,law-149-2026#2,
+BM25: light stemming,e03,English,law-151-2026#14,
+BM25: light stemming,e04,English,law-152-2026#1,1
+BM25: light stemming,e05,English,instructions-17-2025#8,8
+BM25: light stemming,e05,English,law-5-2025#7,
+BM25: light stemming,e06,English,law-151-2026#8,
+BM25: light stemming,e07,English,law-151-2026#4,
+BM25: light stemming,e08,English,law-151-2026#4,
+BM25: light stemming,e09,English,guide-package-1#36,
+BM25: light stemming,s01,everyday Arabic,decision-167-2025#1,144
+BM25: light stemming,s01,everyday Arabic,law-5-2025#2,70
+BM25: light stemming,s01,everyday Arabic,law-6-2025#1,16
+BM25: light stemming,s01,everyday Arabic,law-6-2025#10,10
+BM25: light stemming,s02,English,law-6-2025#10,12
+BM25: light stemming,s03,everyday Arabic,errata-2026#4,84
+BM25: light stemming,s03,everyday Arabic,law-151-2026#3,120
+BM25: light stemming,s04,everyday Arabic,law-151-2026#3,1
+BM25: light stemming,s05,everyday Arabic,instructions-17-2025#11,13
+BM25: light stemming,s05,everyday Arabic,law-7-2025#2,6
+BM25: light stemming,s06,everyday Arabic,law-149-2026#2,59
+BM25: light stemming,s06,everyday Arabic,law-149-2026#4,12
+BM25: light stemming,s07,everyday Arabic,law-6-2025#10,
+BM25: light stemming,s08,everyday Arabic,law-153-2026#2,1
+BM25: light stemming,s09,everyday Arabic,guide-package-1#16,10
+BM25: light stemming,s09,everyday Arabic,law-6-2025#8,50
+BM25: light stemming,f01,follow-up,decision-420-2025#1,
+BM25: light stemming,f01,follow-up,guide-services#1,41
+BM25: light stemming,f01,follow-up,guide-services#2,9
+BM25: light stemming,f01,follow-up,guide-services#3,
+BM25: light stemming,f02,follow-up,decision-420-2025#2,
+BM25: light stemming,f02,follow-up,guide-services#36,
+BM25: light stemming,f03,follow-up,guide-services#31,
+BM25: light stemming,f04,follow-up,law-6-2025#10,5
+BM25: light stemming,f06,follow-up,guide-services#28,
+BM25: light stemming,f06,follow-up,instructions-17-2025#11,
+BM25: light stemming,f07,follow-up,guide-services#30,2
+BM25: light stemming,f07,follow-up,law-149-2026#4,96
+BM25: light stemming,f08,follow-up,law-6-2025#10,4
+BM25: light stemming,f09,follow-up,law-153-2026#2,56
+BM25: light stemming,f10,follow-up,decision-450-2026#1,6
+BM25: light stemming,f10,follow-up,law-152-2026#1,27
+BM25: context line,d01,formal Arabic,law-6-2025#10,1
+BM25: context line,d02,formal Arabic,law-7-2025#2,6
+BM25: context line,d03,formal Arabic,law-149-2026#2,1
+BM25: context line,d04,formal Arabic,law-151-2026#14,1
+BM25: context line,d05,formal Arabic,law-148-2026#1,1
+BM25: context line,d06,formal Arabic,law-150-2026#4,1
+BM25: context line,d07,formal Arabic,decision-420-2025#3,2
+BM25: context line,d08,formal Arabic,law-153-2026#2,1
+BM25: context line,d09,formal Arabic,law-154-2026#1,1
+BM25: context line,d10,formal Arabic,law-6-2025#12,1
+BM25: context line,l01,everyday Arabic,law-6-2025#5,51
+BM25: context line,l02,everyday Arabic,law-6-2025#10,17
+BM25: context line,l03,everyday Arabic,law-6-2025#4,46
+BM25: context line,t01,formal Arabic,decision-167-2025#1,57
+BM25: context line,t01,formal Arabic,law-5-2025#6,9
+BM25: context line,t02,formal Arabic,decision-167-2025#1,57
+BM25: context line,t02,formal Arabic,law-5-2025#6,9
+BM25: context line,t03,formal Arabic,law-152-2026#1,2
+BM25: context line,t04,formal Arabic,law-152-2026#1,2
+BM25: context line,t05,formal Arabic,errata-2026#4,4
+BM25: context line,t05,formal Arabic,law-151-2026#3,2
+BM25: context line,t06,formal Arabic,errata-2026#7,1
+BM25: context line,t06,formal Arabic,law-151-2026#15,10
+BM25: context line,t07,formal Arabic,law-151-2026#15,1
+BM25: context line,t08,formal Arabic,law-151-2026#17,1
+BM25: context line,c01,formal Arabic,instructions-17-2025#8,1
+BM25: context line,c01,formal Arabic,law-5-2025#7,2
+BM25: context line,c02,formal Arabic,instructions-25-2025#10,1
+BM25: context line,c02,formal Arabic,law-5-2025#7,31
+BM25: context line,c03,formal Arabic,instructions-17-2025#9,2
+BM25: context line,c03,formal Arabic,law-5-2025#7,1
+BM25: context line,c04,formal Arabic,decision-167-2025#1,37
+BM25: context line,c04,formal Arabic,law-5-2025#2,4
+BM25: context line,c05,everyday Arabic,guide-services#39,16
+BM25: context line,c05,everyday Arabic,law-6-2025#1,56
+BM25: context line,c05,everyday Arabic,law-6-2025#10,23
+BM25: context line,e01,English,law-6-2025#10,42
+BM25: context line,e02,English,law-149-2026#2,
+BM25: context line,e03,English,law-151-2026#14,
+BM25: context line,e04,English,law-152-2026#1,1
+BM25: context line,e05,English,instructions-17-2025#8,10
+BM25: context line,e05,English,law-5-2025#7,16
+BM25: context line,e06,English,law-151-2026#8,
+BM25: context line,e07,English,law-151-2026#4,
+BM25: context line,e08,English,law-151-2026#4,
+BM25: context line,e09,English,guide-package-1#36,
+BM25: context line,s01,everyday Arabic,decision-167-2025#1,170
+BM25: context line,s01,everyday Arabic,law-5-2025#2,75
+BM25: context line,s01,everyday Arabic,law-6-2025#1,19
+BM25: context line,s01,everyday Arabic,law-6-2025#10,9
+BM25: context line,s02,English,law-6-2025#10,16
+BM25: context line,s03,everyday Arabic,errata-2026#4,119
+BM25: context line,s03,everyday Arabic,law-151-2026#3,127
+BM25: context line,s04,everyday Arabic,law-151-2026#3,1
+BM25: context line,s05,everyday Arabic,instructions-17-2025#11,10
+BM25: context line,s05,everyday Arabic,law-7-2025#2,11
+BM25: context line,s06,everyday Arabic,law-149-2026#2,15
+BM25: context line,s06,everyday Arabic,law-149-2026#4,5
+BM25: context line,s07,everyday Arabic,law-6-2025#10,
+BM25: context line,s08,everyday Arabic,law-153-2026#2,1
+BM25: context line,s09,everyday Arabic,guide-package-1#16,9
+BM25: context line,s09,everyday Arabic,law-6-2025#8,61
+BM25: context line,f01,follow-up,decision-420-2025#1,
+BM25: context line,f01,follow-up,guide-services#1,42
+BM25: context line,f01,follow-up,guide-services#2,9
+BM25: context line,f01,follow-up,guide-services#3,
+BM25: context line,f02,follow-up,decision-420-2025#2,
+BM25: context line,f02,follow-up,guide-services#36,
+BM25: context line,f03,follow-up,guide-services#31,
+BM25: context line,f04,follow-up,law-6-2025#10,9
+BM25: context line,f06,follow-up,guide-services#28,
+BM25: context line,f06,follow-up,instructions-17-2025#11,
+BM25: context line,f07,follow-up,guide-services#30,2
+BM25: context line,f07,follow-up,law-149-2026#4,114
+BM25: context line,f08,follow-up,law-6-2025#10,3
+BM25: context line,f09,follow-up,law-153-2026#2,77
+BM25: context line,f10,follow-up,decision-450-2026#1,6
+BM25: context line,f10,follow-up,law-152-2026#1,26
+BM25: turn before,d01,formal Arabic,law-6-2025#10,2
+BM25: turn before,d02,formal Arabic,law-7-2025#2,5
+BM25: turn before,d03,formal Arabic,law-149-2026#2,1
+BM25: turn before,d04,formal Arabic,law-151-2026#14,1
+BM25: turn before,d05,formal Arabic,law-148-2026#1,1
+BM25: turn before,d06,formal Arabic,law-150-2026#4,1
+BM25: turn before,d07,formal Arabic,decision-420-2025#3,1
+BM25: turn before,d08,formal Arabic,law-153-2026#2,1
+BM25: turn before,d09,formal Arabic,law-154-2026#1,1
+BM25: turn before,d10,formal Arabic,law-6-2025#12,3
+BM25: turn before,l01,everyday Arabic,law-6-2025#5,71
+BM25: turn before,l02,everyday Arabic,law-6-2025#10,10
+BM25: turn before,l03,everyday Arabic,law-6-2025#4,82
+BM25: turn before,t01,formal Arabic,decision-167-2025#1,19
+BM25: turn before,t01,formal Arabic,law-5-2025#6,12
+BM25: turn before,t02,formal Arabic,decision-167-2025#1,19
+BM25: turn before,t02,formal Arabic,law-5-2025#6,12
+BM25: turn before,t03,formal Arabic,law-152-2026#1,1
+BM25: turn before,t04,formal Arabic,law-152-2026#1,1
+BM25: turn before,t05,formal Arabic,errata-2026#4,1
+BM25: turn before,t05,formal Arabic,law-151-2026#3,4
+BM25: turn before,t06,formal Arabic,errata-2026#7,1
+BM25: turn before,t06,formal Arabic,law-151-2026#15,35
+BM25: turn before,t07,formal Arabic,law-151-2026#15,1
+BM25: turn before,t08,formal Arabic,law-151-2026#17,1
+BM25: turn before,c01,formal Arabic,instructions-17-2025#8,1
+BM25: turn before,c01,formal Arabic,law-5-2025#7,9
+BM25: turn before,c02,formal Arabic,instructions-25-2025#10,1
+BM25: turn before,c02,formal Arabic,law-5-2025#7,107
+BM25: turn before,c03,formal Arabic,instructions-17-2025#9,1
+BM25: turn before,c03,formal Arabic,law-5-2025#7,6
+BM25: turn before,c04,formal Arabic,decision-167-2025#1,4
+BM25: turn before,c04,formal Arabic,law-5-2025#2,1
+BM25: turn before,c05,everyday Arabic,guide-services#39,13
+BM25: turn before,c05,everyday Arabic,law-6-2025#1,31
+BM25: turn before,c05,everyday Arabic,law-6-2025#10,8
+BM25: turn before,e01,English,law-6-2025#10,
+BM25: turn before,e02,English,law-149-2026#2,
+BM25: turn before,e03,English,law-151-2026#14,
+BM25: turn before,e04,English,law-152-2026#1,1
+BM25: turn before,e05,English,instructions-17-2025#8,8
+BM25: turn before,e05,English,law-5-2025#7,
+BM25: turn before,e06,English,law-151-2026#8,
+BM25: turn before,e07,English,law-151-2026#4,
+BM25: turn before,e08,English,law-151-2026#4,
+BM25: turn before,e09,English,guide-package-1#36,
+BM25: turn before,s01,everyday Arabic,decision-167-2025#1,144
+BM25: turn before,s01,everyday Arabic,law-5-2025#2,70
+BM25: turn before,s01,everyday Arabic,law-6-2025#1,16
+BM25: turn before,s01,everyday Arabic,law-6-2025#10,10
+BM25: turn before,s02,English,law-6-2025#10,12
+BM25: turn before,s03,everyday Arabic,errata-2026#4,84
+BM25: turn before,s03,everyday Arabic,law-151-2026#3,120
+BM25: turn before,s04,everyday Arabic,law-151-2026#3,1
+BM25: turn before,s05,everyday Arabic,instructions-17-2025#11,13
+BM25: turn before,s05,everyday Arabic,law-7-2025#2,6
+BM25: turn before,s06,everyday Arabic,law-149-2026#2,59
+BM25: turn before,s06,everyday Arabic,law-149-2026#4,12
+BM25: turn before,s07,everyday Arabic,law-6-2025#10,
+BM25: turn before,s08,everyday Arabic,law-153-2026#2,1
+BM25: turn before,s09,everyday Arabic,guide-package-1#16,10
+BM25: turn before,s09,everyday Arabic,law-6-2025#8,50
+BM25: turn before,f01,follow-up,decision-420-2025#1,122
+BM25: turn before,f01,follow-up,guide-services#1,77
+BM25: turn before,f01,follow-up,guide-services#2,29
+BM25: turn before,f01,follow-up,guide-services#3,191
+BM25: turn before,f02,follow-up,decision-420-2025#2,
+BM25: turn before,f02,follow-up,guide-services#36,
+BM25: turn before,f03,follow-up,guide-services#31,5
+BM25: turn before,f04,follow-up,law-6-2025#10,3
+BM25: turn before,f06,follow-up,guide-services#28,71
+BM25: turn before,f06,follow-up,instructions-17-2025#11,15
+BM25: turn before,f07,follow-up,guide-services#30,39
+BM25: turn before,f07,follow-up,law-149-2026#4,16
+BM25: turn before,f08,follow-up,law-6-2025#10,7
+BM25: turn before,f09,follow-up,law-153-2026#2,2
+BM25: turn before,f10,follow-up,decision-450-2026#1,6
+BM25: turn before,f10,follow-up,law-152-2026#1,1
+e5-small: text,d01,formal Arabic,law-6-2025#10,7
+e5-small: text,d02,formal Arabic,law-7-2025#2,5
+e5-small: text,d03,formal Arabic,law-149-2026#2,1
+e5-small: text,d04,formal Arabic,law-151-2026#14,1
+e5-small: text,d05,formal Arabic,law-148-2026#1,1
+e5-small: text,d06,formal Arabic,law-150-2026#4,1
+e5-small: text,d07,formal Arabic,decision-420-2025#3,18
+e5-small: text,d08,formal Arabic,law-153-2026#2,1
+e5-small: text,d09,formal Arabic,law-154-2026#1,1
+e5-small: text,d10,formal Arabic,law-6-2025#12,3
+e5-small: text,l01,everyday Arabic,law-6-2025#5,85
+e5-small: text,l02,everyday Arabic,law-6-2025#10,92
+e5-small: text,l03,everyday Arabic,law-6-2025#4,7
+e5-small: text,t01,formal Arabic,decision-167-2025#1,10
+e5-small: text,t01,formal Arabic,law-5-2025#6,5
+e5-small: text,t02,formal Arabic,decision-167-2025#1,10
+e5-small: text,t02,formal Arabic,law-5-2025#6,5
+e5-small: text,t03,formal Arabic,law-152-2026#1,1
+e5-small: text,t04,formal Arabic,law-152-2026#1,1
+e5-small: text,t05,formal Arabic,errata-2026#4,2
+e5-small: text,t05,formal Arabic,law-151-2026#3,1
+e5-small: text,t06,formal Arabic,errata-2026#7,1
+e5-small: text,t06,formal Arabic,law-151-2026#15,37
+e5-small: text,t07,formal Arabic,law-151-2026#15,3
+e5-small: text,t08,formal Arabic,law-151-2026#17,1
+e5-small: text,c01,formal Arabic,instructions-17-2025#8,6
+e5-small: text,c01,formal Arabic,law-5-2025#7,17
+e5-small: text,c02,formal Arabic,instructions-25-2025#10,1
+e5-small: text,c02,formal Arabic,law-5-2025#7,4
+e5-small: text,c03,formal Arabic,instructions-17-2025#9,1
+e5-small: text,c03,formal Arabic,law-5-2025#7,2
+e5-small: text,c04,formal Arabic,decision-167-2025#1,1
+e5-small: text,c04,formal Arabic,law-5-2025#2,42
+e5-small: text,c05,everyday Arabic,guide-services#39,4
+e5-small: text,c05,everyday Arabic,law-6-2025#1,120
+e5-small: text,c05,everyday Arabic,law-6-2025#10,39
+e5-small: text,e01,English,law-6-2025#10,56
+e5-small: text,e02,English,law-149-2026#2,7
+e5-small: text,e03,English,law-151-2026#14,3
+e5-small: text,e04,English,law-152-2026#1,7
+e5-small: text,e05,English,instructions-17-2025#8,3
+e5-small: text,e05,English,law-5-2025#7,10
+e5-small: text,e06,English,law-151-2026#8,1
+e5-small: text,e07,English,law-151-2026#4,12
+e5-small: text,e08,English,law-151-2026#4,12
+e5-small: text,e09,English,guide-package-1#36,4
+e5-small: text,s01,everyday Arabic,decision-167-2025#1,192
+e5-small: text,s01,everyday Arabic,law-5-2025#2,46
+e5-small: text,s01,everyday Arabic,law-6-2025#1,180
+e5-small: text,s01,everyday Arabic,law-6-2025#10,82
+e5-small: text,s02,English,law-6-2025#10,78
+e5-small: text,s03,everyday Arabic,errata-2026#4,124
+e5-small: text,s03,everyday Arabic,law-151-2026#3,76
+e5-small: text,s04,everyday Arabic,law-151-2026#3,11
+e5-small: text,s05,everyday Arabic,instructions-17-2025#11,134
+e5-small: text,s05,everyday Arabic,law-7-2025#2,148
+e5-small: text,s06,everyday Arabic,law-149-2026#2,82
+e5-small: text,s06,everyday Arabic,law-149-2026#4,66
+e5-small: text,s07,everyday Arabic,law-6-2025#10,110
+e5-small: text,s08,everyday Arabic,law-153-2026#2,16
+e5-small: text,s09,everyday Arabic,guide-package-1#16,45
+e5-small: text,s09,everyday Arabic,law-6-2025#8,79
+e5-small: text,f01,follow-up,decision-420-2025#1,205
+e5-small: text,f01,follow-up,guide-services#1,50
+e5-small: text,f01,follow-up,guide-services#2,15
+e5-small: text,f01,follow-up,guide-services#3,47
+e5-small: text,f02,follow-up,decision-420-2025#2,143
+e5-small: text,f02,follow-up,guide-services#36,71
+e5-small: text,f03,follow-up,guide-services#31,25
+e5-small: text,f04,follow-up,law-6-2025#10,42
+e5-small: text,f06,follow-up,guide-services#28,37
+e5-small: text,f06,follow-up,instructions-17-2025#11,181
+e5-small: text,f07,follow-up,guide-services#30,19
+e5-small: text,f07,follow-up,law-149-2026#4,62
+e5-small: text,f08,follow-up,law-6-2025#10,137
+e5-small: text,f09,follow-up,law-153-2026#2,17
+e5-small: text,f10,follow-up,decision-450-2026#1,9
+e5-small: text,f10,follow-up,law-152-2026#1,1
+e5-small: context line,d01,formal Arabic,law-6-2025#10,3
+e5-small: context line,d02,formal Arabic,law-7-2025#2,2
+e5-small: context line,d03,formal Arabic,law-149-2026#2,1
+e5-small: context line,d04,formal Arabic,law-151-2026#14,1
+e5-small: context line,d05,formal Arabic,law-148-2026#1,1
+e5-small: context line,d06,formal Arabic,law-150-2026#4,1
+e5-small: context line,d07,formal Arabic,decision-420-2025#3,62
+e5-small: context line,d08,formal Arabic,law-153-2026#2,1
+e5-small: context line,d09,formal Arabic,law-154-2026#1,1
+e5-small: context line,d10,formal Arabic,law-6-2025#12,1
+e5-small: context line,l01,everyday Arabic,law-6-2025#5,40
+e5-small: context line,l02,everyday Arabic,law-6-2025#10,13
+e5-small: context line,l03,everyday Arabic,law-6-2025#4,7
+e5-small: context line,t01,formal Arabic,decision-167-2025#1,33
+e5-small: context line,t01,formal Arabic,law-5-2025#6,2
+e5-small: context line,t02,formal Arabic,decision-167-2025#1,33
+e5-small: context line,t02,formal Arabic,law-5-2025#6,2
+e5-small: context line,t03,formal Arabic,law-152-2026#1,1
+e5-small: context line,t04,formal Arabic,law-152-2026#1,1
+e5-small: context line,t05,formal Arabic,errata-2026#4,2
+e5-small: context line,t05,formal Arabic,law-151-2026#3,1
+e5-small: context line,t06,formal Arabic,errata-2026#7,1
+e5-small: context line,t06,formal Arabic,law-151-2026#15,50
+e5-small: context line,t07,formal Arabic,law-151-2026#15,1
+e5-small: context line,t08,formal Arabic,law-151-2026#17,1
+e5-small: context line,c01,formal Arabic,instructions-17-2025#8,31
+e5-small: context line,c01,formal Arabic,law-5-2025#7,3
+e5-small: context line,c02,formal Arabic,instructions-25-2025#10,3
+e5-small: context line,c02,formal Arabic,law-5-2025#7,1
+e5-small: context line,c03,formal Arabic,instructions-17-2025#9,23
+e5-small: context line,c03,formal Arabic,law-5-2025#7,1
+e5-small: context line,c04,formal Arabic,decision-167-2025#1,32
+e5-small: context line,c04,formal Arabic,law-5-2025#2,4
+e5-small: context line,c05,everyday Arabic,guide-services#39,7
+e5-small: context line,c05,everyday Arabic,law-6-2025#1,43
+e5-small: context line,c05,everyday Arabic,law-6-2025#10,32
+e5-small: context line,e01,English,law-6-2025#10,4
+e5-small: context line,e02,English,law-149-2026#2,15
+e5-small: context line,e03,English,law-151-2026#14,4
+e5-small: context line,e04,English,law-152-2026#1,6
+e5-small: context line,e05,English,instructions-17-2025#8,55
+e5-small: context line,e05,English,law-5-2025#7,8
+e5-small: context line,e06,English,law-151-2026#8,3
+e5-small: context line,e07,English,law-151-2026#4,7
+e5-small: context line,e08,English,law-151-2026#4,7
+e5-small: context line,e09,English,guide-package-1#36,43
+e5-small: context line,s01,everyday Arabic,decision-167-2025#1,192
+e5-small: context line,s01,everyday Arabic,law-5-2025#2,20
+e5-small: context line,s01,everyday Arabic,law-6-2025#1,144
+e5-small: context line,s01,everyday Arabic,law-6-2025#10,80
+e5-small: context line,s02,English,law-6-2025#10,71
+e5-small: context line,s03,everyday Arabic,errata-2026#4,129
+e5-small: context line,s03,everyday Arabic,law-151-2026#3,40
+e5-small: context line,s04,everyday Arabic,law-151-2026#3,1
+e5-small: context line,s05,everyday Arabic,instructions-17-2025#11,91
+e5-small: context line,s05,everyday Arabic,law-7-2025#2,157
+e5-small: context line,s06,everyday Arabic,law-149-2026#2,67
+e5-small: context line,s06,everyday Arabic,law-149-2026#4,34
+e5-small: context line,s07,everyday Arabic,law-6-2025#10,91
+e5-small: context line,s08,everyday Arabic,law-153-2026#2,1
+e5-small: context line,s09,everyday Arabic,guide-package-1#16,49
+e5-small: context line,s09,everyday Arabic,law-6-2025#8,48
+e5-small: context line,f01,follow-up,decision-420-2025#1,195
+e5-small: context line,f01,follow-up,guide-services#1,48
+e5-small: context line,f01,follow-up,guide-services#2,12
+e5-small: context line,f01,follow-up,guide-services#3,68
+e5-small: context line,f02,follow-up,decision-420-2025#2,141
+e5-small: context line,f02,follow-up,guide-services#36,47
+e5-small: context line,f03,follow-up,guide-services#31,20
+e5-small: context line,f04,follow-up,law-6-2025#10,70
+e5-small: context line,f06,follow-up,guide-services#28,29
+e5-small: context line,f06,follow-up,instructions-17-2025#11,109
+e5-small: context line,f07,follow-up,guide-services#30,15
+e5-small: context line,f07,follow-up,law-149-2026#4,25
+e5-small: context line,f08,follow-up,law-6-2025#10,53
+e5-small: context line,f09,follow-up,law-153-2026#2,1
+e5-small: context line,f10,follow-up,decision-450-2026#1,4
+e5-small: context line,f10,follow-up,law-152-2026#1,1
+e5-small: hybrid,d01,formal Arabic,law-6-2025#10,1
+e5-small: hybrid,d02,formal Arabic,law-7-2025#2,3
+e5-small: hybrid,d03,formal Arabic,law-149-2026#2,1
+e5-small: hybrid,d04,formal Arabic,law-151-2026#14,1
+e5-small: hybrid,d05,formal Arabic,law-148-2026#1,1
+e5-small: hybrid,d06,formal Arabic,law-150-2026#4,1
+e5-small: hybrid,d07,formal Arabic,decision-420-2025#3,19
+e5-small: hybrid,d08,formal Arabic,law-153-2026#2,1
+e5-small: hybrid,d09,formal Arabic,law-154-2026#1,1
+e5-small: hybrid,d10,formal Arabic,law-6-2025#12,1
+e5-small: hybrid,l01,everyday Arabic,law-6-2025#5,48
+e5-small: hybrid,l02,everyday Arabic,law-6-2025#10,3
+e5-small: hybrid,l03,everyday Arabic,law-6-2025#4,26
+e5-small: hybrid,t01,formal Arabic,decision-167-2025#1,17
+e5-small: hybrid,t01,formal Arabic,law-5-2025#6,7
+e5-small: hybrid,t02,formal Arabic,decision-167-2025#1,17
+e5-small: hybrid,t02,formal Arabic,law-5-2025#6,7
+e5-small: hybrid,t03,formal Arabic,law-152-2026#1,1
+e5-small: hybrid,t04,formal Arabic,law-152-2026#1,1
+e5-small: hybrid,t05,formal Arabic,errata-2026#4,1
+e5-small: hybrid,t05,formal Arabic,law-151-2026#3,2
+e5-small: hybrid,t06,formal Arabic,errata-2026#7,1
+e5-small: hybrid,t06,formal Arabic,law-151-2026#15,35
+e5-small: hybrid,t07,formal Arabic,law-151-2026#15,1
+e5-small: hybrid,t08,formal Arabic,law-151-2026#17,1
+e5-small: hybrid,c01,formal Arabic,instructions-17-2025#8,7
+e5-small: hybrid,c01,formal Arabic,law-5-2025#7,2
+e5-small: hybrid,c02,formal Arabic,instructions-25-2025#10,1
+e5-small: hybrid,c02,formal Arabic,law-5-2025#7,19
+e5-small: hybrid,c03,formal Arabic,instructions-17-2025#9,3
+e5-small: hybrid,c03,formal Arabic,law-5-2025#7,1
+e5-small: hybrid,c04,formal Arabic,decision-167-2025#1,9
+e5-small: hybrid,c04,formal Arabic,law-5-2025#2,2
+e5-small: hybrid,c05,everyday Arabic,guide-services#39,7
+e5-small: hybrid,c05,everyday Arabic,law-6-2025#1,26
+e5-small: hybrid,c05,everyday Arabic,law-6-2025#10,13
+e5-small: hybrid,e01,English,law-6-2025#10,41
+e5-small: hybrid,e02,English,law-149-2026#2,15
+e5-small: hybrid,e03,English,law-151-2026#14,4
+e5-small: hybrid,e04,English,law-152-2026#1,1
+e5-small: hybrid,e05,English,instructions-17-2025#8,6
+e5-small: hybrid,e05,English,law-5-2025#7,66
+e5-small: hybrid,e06,English,law-151-2026#8,3
+e5-small: hybrid,e07,English,law-151-2026#4,7
+e5-small: hybrid,e08,English,law-151-2026#4,7
+e5-small: hybrid,e09,English,guide-package-1#36,43
+e5-small: hybrid,s01,everyday Arabic,decision-167-2025#1,185
+e5-small: hybrid,s01,everyday Arabic,law-5-2025#2,26
+e5-small: hybrid,s01,everyday Arabic,law-6-2025#1,41
+e5-small: hybrid,s01,everyday Arabic,law-6-2025#10,22
+e5-small: hybrid,s02,English,law-6-2025#10,12
+e5-small: hybrid,s03,everyday Arabic,errata-2026#4,110
+e5-small: hybrid,s03,everyday Arabic,law-151-2026#3,67
+e5-small: hybrid,s04,everyday Arabic,law-151-2026#3,1
+e5-small: hybrid,s05,everyday Arabic,instructions-17-2025#11,31
+e5-small: hybrid,s05,everyday Arabic,law-7-2025#2,34
+e5-small: hybrid,s06,everyday Arabic,law-149-2026#2,62
+e5-small: hybrid,s06,everyday Arabic,law-149-2026#4,14
+e5-small: hybrid,s07,everyday Arabic,law-6-2025#10,113
+e5-small: hybrid,s08,everyday Arabic,law-153-2026#2,1
+e5-small: hybrid,s09,everyday Arabic,guide-package-1#16,11
+e5-small: hybrid,s09,everyday Arabic,law-6-2025#8,48
+e5-small: hybrid,f01,follow-up,decision-420-2025#1,171
+e5-small: hybrid,f01,follow-up,guide-services#1,59
+e5-small: hybrid,f01,follow-up,guide-services#2,15
+e5-small: hybrid,f01,follow-up,guide-services#3,116
+e5-small: hybrid,f02,follow-up,decision-420-2025#2,166
+e5-small: hybrid,f02,follow-up,guide-services#36,115
+e5-small: hybrid,f03,follow-up,guide-services#31,6
+e5-small: hybrid,f04,follow-up,law-6-2025#10,19
+e5-small: hybrid,f06,follow-up,guide-services#28,40
+e5-small: hybrid,f06,follow-up,instructions-17-2025#11,36
+e5-small: hybrid,f07,follow-up,guide-services#30,17
+e5-small: hybrid,f07,follow-up,law-149-2026#4,13
+e5-small: hybrid,f08,follow-up,law-6-2025#10,10
+e5-small: hybrid,f09,follow-up,law-153-2026#2,1
+e5-small: hybrid,f10,follow-up,decision-450-2026#1,5
+e5-small: hybrid,f10,follow-up,law-152-2026#1,1
+bge-m3: context line,d01,formal Arabic,law-6-2025#10,1
+bge-m3: context line,d02,formal Arabic,law-7-2025#2,1
+bge-m3: context line,d03,formal Arabic,law-149-2026#2,1
+bge-m3: context line,d04,formal Arabic,law-151-2026#14,1
+bge-m3: context line,d05,formal Arabic,law-148-2026#1,1
+bge-m3: context line,d06,formal Arabic,law-150-2026#4,1
+bge-m3: context line,d07,formal Arabic,decision-420-2025#3,13
+bge-m3: context line,d08,formal Arabic,law-153-2026#2,1
+bge-m3: context line,d09,formal Arabic,law-154-2026#1,1
+bge-m3: context line,d10,formal Arabic,law-6-2025#12,1
+bge-m3: context line,l01,everyday Arabic,law-6-2025#5,15
+bge-m3: context line,l02,everyday Arabic,law-6-2025#10,26
+bge-m3: context line,l03,everyday Arabic,law-6-2025#4,3
+bge-m3: context line,t01,formal Arabic,decision-167-2025#1,39
+bge-m3: context line,t01,formal Arabic,law-5-2025#6,1
+bge-m3: context line,t02,formal Arabic,decision-167-2025#1,39
+bge-m3: context line,t02,formal Arabic,law-5-2025#6,1
+bge-m3: context line,t03,formal Arabic,law-152-2026#1,1
+bge-m3: context line,t04,formal Arabic,law-152-2026#1,1
+bge-m3: context line,t05,formal Arabic,errata-2026#4,2
+bge-m3: context line,t05,formal Arabic,law-151-2026#3,1
+bge-m3: context line,t06,formal Arabic,errata-2026#7,1
+bge-m3: context line,t06,formal Arabic,law-151-2026#15,3
+bge-m3: context line,t07,formal Arabic,law-151-2026#15,1
+bge-m3: context line,t08,formal Arabic,law-151-2026#17,1
+bge-m3: context line,c01,formal Arabic,instructions-17-2025#8,14
+bge-m3: context line,c01,formal Arabic,law-5-2025#7,11
+bge-m3: context line,c02,formal Arabic,instructions-25-2025#10,1
+bge-m3: context line,c02,formal Arabic,law-5-2025#7,2
+bge-m3: context line,c03,formal Arabic,instructions-17-2025#9,12
+bge-m3: context line,c03,formal Arabic,law-5-2025#7,1
+bge-m3: context line,c04,formal Arabic,decision-167-2025#1,24
+bge-m3: context line,c04,formal Arabic,law-5-2025#2,6
+bge-m3: context line,c05,everyday Arabic,guide-services#39,23
+bge-m3: context line,c05,everyday Arabic,law-6-2025#1,22
+bge-m3: context line,c05,everyday Arabic,law-6-2025#10,19
+bge-m3: context line,e01,English,law-6-2025#10,1
+bge-m3: context line,e02,English,law-149-2026#2,1
+bge-m3: context line,e03,English,law-151-2026#14,1
+bge-m3: context line,e04,English,law-152-2026#1,1
+bge-m3: context line,e05,English,instructions-17-2025#8,22
+bge-m3: context line,e05,English,law-5-2025#7,13
+bge-m3: context line,e06,English,law-151-2026#8,1
+bge-m3: context line,e07,English,law-151-2026#4,1
+bge-m3: context line,e08,English,law-151-2026#4,3
+bge-m3: context line,e09,English,guide-package-1#36,2
+bge-m3: context line,s01,everyday Arabic,decision-167-2025#1,178
+bge-m3: context line,s01,everyday Arabic,law-5-2025#2,18
+bge-m3: context line,s01,everyday Arabic,law-6-2025#1,58
+bge-m3: context line,s01,everyday Arabic,law-6-2025#10,53
+bge-m3: context line,s02,English,law-6-2025#10,6
+bge-m3: context line,s03,everyday Arabic,errata-2026#4,5
+bge-m3: context line,s03,everyday Arabic,law-151-2026#3,2
+bge-m3: context line,s04,everyday Arabic,law-151-2026#3,1
+bge-m3: context line,s05,everyday Arabic,instructions-17-2025#11,9
+bge-m3: context line,s05,everyday Arabic,law-7-2025#2,1
+bge-m3: context line,s06,everyday Arabic,law-149-2026#2,22
+bge-m3: context line,s06,everyday Arabic,law-149-2026#4,2
+bge-m3: context line,s07,everyday Arabic,law-6-2025#10,89
+bge-m3: context line,s08,everyday Arabic,law-153-2026#2,1
+bge-m3: context line,s09,everyday Arabic,guide-package-1#16,1
+bge-m3: context line,s09,everyday Arabic,law-6-2025#8,18
+bge-m3: context line,f01,follow-up,decision-420-2025#1,153
+bge-m3: context line,f01,follow-up,guide-services#1,19
+bge-m3: context line,f01,follow-up,guide-services#2,5
+bge-m3: context line,f01,follow-up,guide-services#3,57
+bge-m3: context line,f02,follow-up,decision-420-2025#2,141
+bge-m3: context line,f02,follow-up,guide-services#36,9
+bge-m3: context line,f03,follow-up,guide-services#31,3
+bge-m3: context line,f04,follow-up,law-6-2025#10,20
+bge-m3: context line,f06,follow-up,guide-services#28,61
+bge-m3: context line,f06,follow-up,instructions-17-2025#11,8
+bge-m3: context line,f07,follow-up,guide-services#30,56
+bge-m3: context line,f07,follow-up,law-149-2026#4,2
+bge-m3: context line,f08,follow-up,law-6-2025#10,24
+bge-m3: context line,f09,follow-up,law-153-2026#2,1
+bge-m3: context line,f10,follow-up,decision-450-2026#1,2
+bge-m3: context line,f10,follow-up,law-152-2026#1,1
+bge-m3: hybrid,d01,formal Arabic,law-6-2025#10,1
+bge-m3: hybrid,d02,formal Arabic,law-7-2025#2,3
+bge-m3: hybrid,d03,formal Arabic,law-149-2026#2,1
+bge-m3: hybrid,d04,formal Arabic,law-151-2026#14,1
+bge-m3: hybrid,d05,formal Arabic,law-148-2026#1,1
+bge-m3: hybrid,d06,formal Arabic,law-150-2026#4,1
+bge-m3: hybrid,d07,formal Arabic,decision-420-2025#3,2
+bge-m3: hybrid,d08,formal Arabic,law-153-2026#2,1
+bge-m3: hybrid,d09,formal Arabic,law-154-2026#1,1
+bge-m3: hybrid,d10,formal Arabic,law-6-2025#12,1
+bge-m3: hybrid,l01,everyday Arabic,law-6-2025#5,30
+bge-m3: hybrid,l02,everyday Arabic,law-6-2025#10,9
+bge-m3: hybrid,l03,everyday Arabic,law-6-2025#4,16
+bge-m3: hybrid,t01,formal Arabic,decision-167-2025#1,21
+bge-m3: hybrid,t01,formal Arabic,law-5-2025#6,3
+bge-m3: hybrid,t02,formal Arabic,decision-167-2025#1,21
+bge-m3: hybrid,t02,formal Arabic,law-5-2025#6,3
+bge-m3: hybrid,t03,formal Arabic,law-152-2026#1,1
+bge-m3: hybrid,t04,formal Arabic,law-152-2026#1,1
+bge-m3: hybrid,t05,formal Arabic,errata-2026#4,1
+bge-m3: hybrid,t05,formal Arabic,law-151-2026#3,2
+bge-m3: hybrid,t06,formal Arabic,errata-2026#7,1
+bge-m3: hybrid,t06,formal Arabic,law-151-2026#15,4
+bge-m3: hybrid,t07,formal Arabic,law-151-2026#15,1
+bge-m3: hybrid,t08,formal Arabic,law-151-2026#17,1
+bge-m3: hybrid,c01,formal Arabic,instructions-17-2025#8,2
+bge-m3: hybrid,c01,formal Arabic,law-5-2025#7,5
+bge-m3: hybrid,c02,formal Arabic,instructions-25-2025#10,1
+bge-m3: hybrid,c02,formal Arabic,law-5-2025#7,24
+bge-m3: hybrid,c03,formal Arabic,instructions-17-2025#9,3
+bge-m3: hybrid,c03,formal Arabic,law-5-2025#7,2
+bge-m3: hybrid,c04,formal Arabic,decision-167-2025#1,9
+bge-m3: hybrid,c04,formal Arabic,law-5-2025#2,2
+bge-m3: hybrid,c05,everyday Arabic,guide-services#39,9
+bge-m3: hybrid,c05,everyday Arabic,law-6-2025#1,15
+bge-m3: hybrid,c05,everyday Arabic,law-6-2025#10,6
+bge-m3: hybrid,e01,English,law-6-2025#10,34
+bge-m3: hybrid,e02,English,law-149-2026#2,1
+bge-m3: hybrid,e03,English,law-151-2026#14,1
+bge-m3: hybrid,e04,English,law-152-2026#1,1
+bge-m3: hybrid,e05,English,instructions-17-2025#8,2
+bge-m3: hybrid,e05,English,law-5-2025#7,76
+bge-m3: hybrid,e06,English,law-151-2026#8,1
+bge-m3: hybrid,e07,English,law-151-2026#4,1
+bge-m3: hybrid,e08,English,law-151-2026#4,3
+bge-m3: hybrid,e09,English,guide-package-1#36,2
+bge-m3: hybrid,s01,everyday Arabic,decision-167-2025#1,176
+bge-m3: hybrid,s01,everyday Arabic,law-5-2025#2,29
+bge-m3: hybrid,s01,everyday Arabic,law-6-2025#1,21
+bge-m3: hybrid,s01,everyday Arabic,law-6-2025#10,16
+bge-m3: hybrid,s02,English,law-6-2025#10,3
+bge-m3: hybrid,s03,everyday Arabic,errata-2026#4,25
+bge-m3: hybrid,s03,everyday Arabic,law-151-2026#3,29
+bge-m3: hybrid,s04,everyday Arabic,law-151-2026#3,1
+bge-m3: hybrid,s05,everyday Arabic,instructions-17-2025#11,6
+bge-m3: hybrid,s05,everyday Arabic,law-7-2025#2,3
+bge-m3: hybrid,s06,everyday Arabic,law-149-2026#2,30
+bge-m3: hybrid,s06,everyday Arabic,law-149-2026#4,3
+bge-m3: hybrid,s07,everyday Arabic,law-6-2025#10,113
+bge-m3: hybrid,s08,everyday Arabic,law-153-2026#2,1
+bge-m3: hybrid,s09,everyday Arabic,guide-package-1#16,3
+bge-m3: hybrid,s09,everyday Arabic,law-6-2025#8,21
+bge-m3: hybrid,f01,follow-up,decision-420-2025#1,154
+bge-m3: hybrid,f01,follow-up,guide-services#1,35
+bge-m3: hybrid,f01,follow-up,guide-services#2,11
+bge-m3: hybrid,f01,follow-up,guide-services#3,101
+bge-m3: hybrid,f02,follow-up,decision-420-2025#2,170
+bge-m3: hybrid,f02,follow-up,guide-services#36,67
+bge-m3: hybrid,f03,follow-up,guide-services#31,2
+bge-m3: hybrid,f04,follow-up,law-6-2025#10,8
+bge-m3: hybrid,f06,follow-up,guide-services#28,62
+bge-m3: hybrid,f06,follow-up,instructions-17-2025#11,6
+bge-m3: hybrid,f07,follow-up,guide-services#30,41
+bge-m3: hybrid,f07,follow-up,law-149-2026#4,4
+bge-m3: hybrid,f08,follow-up,law-6-2025#10,6
+bge-m3: hybrid,f09,follow-up,law-153-2026#2,1
+bge-m3: hybrid,f10,follow-up,decision-450-2026#1,4
+bge-m3: hybrid,f10,follow-up,law-152-2026#1,1
