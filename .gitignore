@@ -29,3 +29,6 @@ data/md/
 
 # Review sheet built by scripts/check_eval.py
 eval/review.md
+
+# Built by scripts/chunks.py
+data/chunks.jsonl
