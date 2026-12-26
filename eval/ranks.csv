@@ -779,3 +779,159 @@ bge-m3: hybrid,f08,follow-up,law-6-2025#10,6
 bge-m3: hybrid,f09,follow-up,law-153-2026#2,1
 bge-m3: hybrid,f10,follow-up,decision-450-2026#1,4
 bge-m3: hybrid,f10,follow-up,law-152-2026#1,1
+bge-m3 + mminilm,d01,formal Arabic,law-6-2025#10,1
+bge-m3 + mminilm,d02,formal Arabic,law-7-2025#2,2
+bge-m3 + mminilm,d03,formal Arabic,law-149-2026#2,1
+bge-m3 + mminilm,d04,formal Arabic,law-151-2026#14,1
+bge-m3 + mminilm,d05,formal Arabic,law-148-2026#1,1
+bge-m3 + mminilm,d06,formal Arabic,law-150-2026#4,1
+bge-m3 + mminilm,d07,formal Arabic,decision-420-2025#3,17
+bge-m3 + mminilm,d08,formal Arabic,law-153-2026#2,1
+bge-m3 + mminilm,d09,formal Arabic,law-154-2026#1,1
+bge-m3 + mminilm,d10,formal Arabic,law-6-2025#12,1
+bge-m3 + mminilm,l01,everyday Arabic,law-6-2025#5,6
+bge-m3 + mminilm,l02,everyday Arabic,law-6-2025#10,26
+bge-m3 + mminilm,l03,everyday Arabic,law-6-2025#4,4
+bge-m3 + mminilm,t01,formal Arabic,decision-167-2025#1,39
+bge-m3 + mminilm,t01,formal Arabic,law-5-2025#6,4
+bge-m3 + mminilm,t02,formal Arabic,decision-167-2025#1,39
+bge-m3 + mminilm,t02,formal Arabic,law-5-2025#6,4
+bge-m3 + mminilm,t03,formal Arabic,law-152-2026#1,1
+bge-m3 + mminilm,t04,formal Arabic,law-152-2026#1,1
+bge-m3 + mminilm,t05,formal Arabic,errata-2026#4,2
+bge-m3 + mminilm,t05,formal Arabic,law-151-2026#3,1
+bge-m3 + mminilm,t06,formal Arabic,errata-2026#7,1
+bge-m3 + mminilm,t06,formal Arabic,law-151-2026#15,11
+bge-m3 + mminilm,t07,formal Arabic,law-151-2026#15,1
+bge-m3 + mminilm,t08,formal Arabic,law-151-2026#17,1
+bge-m3 + mminilm,c01,formal Arabic,instructions-17-2025#8,10
+bge-m3 + mminilm,c01,formal Arabic,law-5-2025#7,1
+bge-m3 + mminilm,c02,formal Arabic,instructions-25-2025#10,14
+bge-m3 + mminilm,c02,formal Arabic,law-5-2025#7,1
+bge-m3 + mminilm,c03,formal Arabic,instructions-17-2025#9,4
+bge-m3 + mminilm,c03,formal Arabic,law-5-2025#7,1
+bge-m3 + mminilm,c04,formal Arabic,decision-167-2025#1,24
+bge-m3 + mminilm,c04,formal Arabic,law-5-2025#2,1
+bge-m3 + mminilm,c05,everyday Arabic,guide-services#39,23
+bge-m3 + mminilm,c05,everyday Arabic,law-6-2025#1,22
+bge-m3 + mminilm,c05,everyday Arabic,law-6-2025#10,3
+bge-m3 + mminilm,e01,English,law-6-2025#10,1
+bge-m3 + mminilm,e02,English,law-149-2026#2,1
+bge-m3 + mminilm,e03,English,law-151-2026#14,1
+bge-m3 + mminilm,e04,English,law-152-2026#1,1
+bge-m3 + mminilm,e05,English,instructions-17-2025#8,22
+bge-m3 + mminilm,e05,English,law-5-2025#7,4
+bge-m3 + mminilm,e06,English,law-151-2026#8,1
+bge-m3 + mminilm,e07,English,law-151-2026#4,1
+bge-m3 + mminilm,e08,English,law-151-2026#4,2
+bge-m3 + mminilm,e09,English,guide-package-1#36,3
+bge-m3 + mminilm,s01,everyday Arabic,decision-167-2025#1,178
+bge-m3 + mminilm,s01,everyday Arabic,law-5-2025#2,8
+bge-m3 + mminilm,s01,everyday Arabic,law-6-2025#1,58
+bge-m3 + mminilm,s01,everyday Arabic,law-6-2025#10,53
+bge-m3 + mminilm,s02,English,law-6-2025#10,4
+bge-m3 + mminilm,s03,everyday Arabic,errata-2026#4,9
+bge-m3 + mminilm,s03,everyday Arabic,law-151-2026#3,1
+bge-m3 + mminilm,s04,everyday Arabic,law-151-2026#3,1
+bge-m3 + mminilm,s05,everyday Arabic,instructions-17-2025#11,12
+bge-m3 + mminilm,s05,everyday Arabic,law-7-2025#2,3
+bge-m3 + mminilm,s06,everyday Arabic,law-149-2026#2,22
+bge-m3 + mminilm,s06,everyday Arabic,law-149-2026#4,3
+bge-m3 + mminilm,s07,everyday Arabic,law-6-2025#10,89
+bge-m3 + mminilm,s08,everyday Arabic,law-153-2026#2,1
+bge-m3 + mminilm,s09,everyday Arabic,guide-package-1#16,10
+bge-m3 + mminilm,s09,everyday Arabic,law-6-2025#8,3
+bge-m3 + mminilm,f01,follow-up,decision-420-2025#1,153
+bge-m3 + mminilm,f01,follow-up,guide-services#1,5
+bge-m3 + mminilm,f01,follow-up,guide-services#2,2
+bge-m3 + mminilm,f01,follow-up,guide-services#3,57
+bge-m3 + mminilm,f02,follow-up,decision-420-2025#2,141
+bge-m3 + mminilm,f02,follow-up,guide-services#36,3
+bge-m3 + mminilm,f03,follow-up,guide-services#31,2
+bge-m3 + mminilm,f04,follow-up,law-6-2025#10,6
+bge-m3 + mminilm,f06,follow-up,guide-services#28,61
+bge-m3 + mminilm,f06,follow-up,instructions-17-2025#11,13
+bge-m3 + mminilm,f07,follow-up,guide-services#30,56
+bge-m3 + mminilm,f07,follow-up,law-149-2026#4,2
+bge-m3 + mminilm,f08,follow-up,law-6-2025#10,24
+bge-m3 + mminilm,f09,follow-up,law-153-2026#2,1
+bge-m3 + mminilm,f10,follow-up,decision-450-2026#1,4
+bge-m3 + mminilm,f10,follow-up,law-152-2026#1,2
+hybrid + mminilm,d01,formal Arabic,law-6-2025#10,1
+hybrid + mminilm,d02,formal Arabic,law-7-2025#2,2
+hybrid + mminilm,d03,formal Arabic,law-149-2026#2,1
+hybrid + mminilm,d04,formal Arabic,law-151-2026#14,1
+hybrid + mminilm,d05,formal Arabic,law-148-2026#1,1
+hybrid + mminilm,d06,formal Arabic,law-150-2026#4,1
+hybrid + mminilm,d07,formal Arabic,decision-420-2025#3,15
+hybrid + mminilm,d08,formal Arabic,law-153-2026#2,1
+hybrid + mminilm,d09,formal Arabic,law-154-2026#1,1
+hybrid + mminilm,d10,formal Arabic,law-6-2025#12,1
+hybrid + mminilm,l01,everyday Arabic,law-6-2025#5,30
+hybrid + mminilm,l02,everyday Arabic,law-6-2025#10,7
+hybrid + mminilm,l03,everyday Arabic,law-6-2025#4,7
+hybrid + mminilm,t01,formal Arabic,decision-167-2025#1,21
+hybrid + mminilm,t01,formal Arabic,law-5-2025#6,4
+hybrid + mminilm,t02,formal Arabic,decision-167-2025#1,21
+hybrid + mminilm,t02,formal Arabic,law-5-2025#6,4
+hybrid + mminilm,t03,formal Arabic,law-152-2026#1,1
+hybrid + mminilm,t04,formal Arabic,law-152-2026#1,1
+hybrid + mminilm,t05,formal Arabic,errata-2026#4,2
+hybrid + mminilm,t05,formal Arabic,law-151-2026#3,1
+hybrid + mminilm,t06,formal Arabic,errata-2026#7,1
+hybrid + mminilm,t06,formal Arabic,law-151-2026#15,6
+hybrid + mminilm,t07,formal Arabic,law-151-2026#15,1
+hybrid + mminilm,t08,formal Arabic,law-151-2026#17,1
+hybrid + mminilm,c01,formal Arabic,instructions-17-2025#8,7
+hybrid + mminilm,c01,formal Arabic,law-5-2025#7,1
+hybrid + mminilm,c02,formal Arabic,instructions-25-2025#10,6
+hybrid + mminilm,c02,formal Arabic,law-5-2025#7,24
+hybrid + mminilm,c03,formal Arabic,instructions-17-2025#9,4
+hybrid + mminilm,c03,formal Arabic,law-5-2025#7,1
+hybrid + mminilm,c04,formal Arabic,decision-167-2025#1,13
+hybrid + mminilm,c04,formal Arabic,law-5-2025#2,1
+hybrid + mminilm,c05,everyday Arabic,guide-services#39,11
+hybrid + mminilm,c05,everyday Arabic,law-6-2025#1,19
+hybrid + mminilm,c05,everyday Arabic,law-6-2025#10,5
+hybrid + mminilm,e01,English,law-6-2025#10,34
+hybrid + mminilm,e02,English,law-149-2026#2,1
+hybrid + mminilm,e03,English,law-151-2026#14,1
+hybrid + mminilm,e04,English,law-152-2026#1,1
+hybrid + mminilm,e05,English,instructions-17-2025#8,6
+hybrid + mminilm,e05,English,law-5-2025#7,76
+hybrid + mminilm,e06,English,law-151-2026#8,1
+hybrid + mminilm,e07,English,law-151-2026#4,1
+hybrid + mminilm,e08,English,law-151-2026#4,2
+hybrid + mminilm,e09,English,guide-package-1#36,3
+hybrid + mminilm,s01,everyday Arabic,decision-167-2025#1,176
+hybrid + mminilm,s01,everyday Arabic,law-5-2025#2,29
+hybrid + mminilm,s01,everyday Arabic,law-6-2025#1,21
+hybrid + mminilm,s01,everyday Arabic,law-6-2025#10,4
+hybrid + mminilm,s02,English,law-6-2025#10,5
+hybrid + mminilm,s03,everyday Arabic,errata-2026#4,25
+hybrid + mminilm,s03,everyday Arabic,law-151-2026#3,29
+hybrid + mminilm,s04,everyday Arabic,law-151-2026#3,1
+hybrid + mminilm,s05,everyday Arabic,instructions-17-2025#11,11
+hybrid + mminilm,s05,everyday Arabic,law-7-2025#2,3
+hybrid + mminilm,s06,everyday Arabic,law-149-2026#2,30
+hybrid + mminilm,s06,everyday Arabic,law-149-2026#4,3
+hybrid + mminilm,s07,everyday Arabic,law-6-2025#10,113
+hybrid + mminilm,s08,everyday Arabic,law-153-2026#2,1
+hybrid + mminilm,s09,everyday Arabic,guide-package-1#16,11
+hybrid + mminilm,s09,everyday Arabic,law-6-2025#8,21
+hybrid + mminilm,f01,follow-up,decision-420-2025#1,154
+hybrid + mminilm,f01,follow-up,guide-services#1,35
+hybrid + mminilm,f01,follow-up,guide-services#2,3
+hybrid + mminilm,f01,follow-up,guide-services#3,101
+hybrid + mminilm,f02,follow-up,decision-420-2025#2,170
+hybrid + mminilm,f02,follow-up,guide-services#36,67
+hybrid + mminilm,f03,follow-up,guide-services#31,1
+hybrid + mminilm,f04,follow-up,law-6-2025#10,5
+hybrid + mminilm,f06,follow-up,guide-services#28,62
+hybrid + mminilm,f06,follow-up,instructions-17-2025#11,13
+hybrid + mminilm,f07,follow-up,guide-services#30,41
+hybrid + mminilm,f07,follow-up,law-149-2026#4,2
+hybrid + mminilm,f08,follow-up,law-6-2025#10,4
+hybrid + mminilm,f09,follow-up,law-153-2026#2,1
+hybrid + mminilm,f10,follow-up,decision-450-2026#1,4
+hybrid + mminilm,f10,follow-up,law-152-2026#1,2

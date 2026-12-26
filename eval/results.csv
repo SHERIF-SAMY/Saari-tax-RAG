@@ -49,3 +49,13 @@ bge-m3: hybrid,formal Arabic,22,22,18,22,0.82
 bge-m3: hybrid,everyday Arabic,12,5,2,9,0.29
 bge-m3: hybrid,English,10,9,8,9,0.67
 bge-m3: hybrid,follow-up,9,4,3,8,0.37
+bge-m3 + mminilm,all questions,53,45,30,50,0.66
+bge-m3 + mminilm,formal Arabic,22,21,15,22,0.87
+bge-m3 + mminilm,everyday Arabic,12,8,3,10,0.41
+bge-m3 + mminilm,English,10,10,9,10,0.73
+bge-m3 + mminilm,follow-up,9,6,3,8,0.4
+hybrid + mminilm,all questions,53,41,30,48,0.6
+hybrid + mminilm,formal Arabic,22,20,15,22,0.83
+hybrid + mminilm,everyday Arabic,12,6,2,9,0.3
+hybrid + mminilm,English,10,8,8,9,0.62
+hybrid + mminilm,follow-up,9,7,5,8,0.43

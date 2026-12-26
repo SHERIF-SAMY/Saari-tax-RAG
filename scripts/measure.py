@@ -13,6 +13,7 @@ import sys
 
 from bm25 import BM25, ROOT, best_units, load, normal, raw, stemmed, with_context
 from embed import MODELS, vectors
+from rerank import RERANKERS, rerank
 
 TOP = 5
 
@@ -84,6 +85,14 @@ if __name__ == '__main__':
             methods[f'{model}: text'] = meaning(model, texts, joined)
         methods[f'{model}: context line'] = meaning(model, contexts, joined)
         methods[f'{model}: hybrid'] = [fuse(a, b) for a, b in zip(methods['BM25: turn before'], methods[f'{model}: context line'])]
+
+    if 'bge-m3: context line' in methods:
+        parts = {}
+        for c, text in zip(chunks, contexts):
+            parts.setdefault(c['unit'], []).append(text)
+        for name in RERANKERS:
+            methods[f'bge-m3 + {name}'] = rerank(name, joined, methods['bge-m3: context line'], parts)
+            methods[f'hybrid + {name}'] = rerank(name, joined, methods['bge-m3: hybrid'], parts)
 
     table, detail = [], []
     for name, orders in methods.items():
