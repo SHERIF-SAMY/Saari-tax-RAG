@@ -26,3 +26,6 @@ data/ocr_runs/
 # Raw OCR text, before checking
 data/ocr/
 data/md/
+
+# Review sheet built by scripts/check_eval.py
+eval/review.md
