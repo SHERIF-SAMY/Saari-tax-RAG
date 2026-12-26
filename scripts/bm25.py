@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 K1, B = 1.5, 0.75
+DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 LETTERS = str.maketrans('أإآٱىةؤئ٠١٢٣٤٥٦٧٨٩', 'اااايهوي0123456789')
 PREFIXES = ('وال', 'بال', 'كال', 'فال', 'لل', 'ال', 'و')
 SUFFIXES = ('ها', 'ان', 'ات', 'ون', 'ين', 'يه', 'ه', 'ي')

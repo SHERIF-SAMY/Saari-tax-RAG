@@ -13,9 +13,11 @@ import sys
 
 from bm25 import BM25, ROOT, best_units, load, normal, raw, stemmed, with_context
 from embed import MODELS, vectors
+from links import Links
 from rerank import RERANKERS, rerank
 
 TOP = 5
+GROUPS = ('all questions', 'formal Arabic', 'everyday Arabic', 'English', 'follow-up')
 
 
 def questions(chunks):
@@ -97,10 +99,24 @@ if __name__ == '__main__':
     table, detail = [], []
     for name, orders in methods.items():
         found = [(q, gold, ranks(order, gold)) for (q, gold, _), order in zip(asked, orders)]
-        for g in ('all questions', 'formal Arabic', 'everyday Arabic', 'English', 'follow-up'):
+        for g in GROUPS:
             table.append({'method': name, 'group': g, **summary([r for q, _, r in found if g in ('all questions', group(q))])})
         detail += [{'method': name, 'id': q['id'], 'group': group(q), 'source': '/'.join(sorted(u)), 'rank': r}
                    for q, gold, rs in found for u, r in zip(gold, rs)]
+    best = methods.get('bge-m3 + mminilm')
+    if best:  # what the answer step will get: the top 5 and the units linked to them
+        links, size = Links(chunks), {}
+        for c in chunks:
+            size[c['unit']] = size.get(c['unit'], 0) + len(c['text'].split())
+        linked, extra = [], []
+        for (q, gold, _), order in zip(asked, best):
+            more = links.expand(order[:TOP], q['as_of'], order)
+            extra.append(more)
+            linked.append((q, [1 if units & {*order[:TOP], *more} else None for units in gold]))
+        for g in GROUPS:
+            r = summary([r for q, r in linked if g in ('all questions', group(q))])
+            table.append({'method': 'bge-m3 + mminilm + links', 'group': g, **r, 'top20': '', 'MRR': ''})
+        methods['bge-m3 + mminilm + links'] = None
     for file, lines in (('results.csv', table), ('ranks.csv', detail)):
         with (ROOT / 'eval' / file).open('w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, lines[0], lineterminator='\n')
@@ -110,3 +126,6 @@ if __name__ == '__main__':
     for name in methods:
         r = [x for x in table if x['method'] == name]
         print(f'{name:26}' + ''.join(f"{str(x['first']) + '/' + str(x['all']):>9}" for x in r) + f"{r[0]['top20']:6}  {r[0]['MRR']}")
+    if best:
+        print(f"links add {sum(map(len, extra)) / len(extra):.1f} units and {sum(size[u] for e in extra for u in e) / len(extra):.0f} words "
+              f"to {sum(size[u] for order in best for u in order[:TOP]) / len(best):.0f} words, on average")

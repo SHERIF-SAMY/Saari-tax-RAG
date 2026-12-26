@@ -59,3 +59,8 @@ hybrid + mminilm,formal Arabic,22,20,15,22,0.83
 hybrid + mminilm,everyday Arabic,12,6,2,9,0.3
 hybrid + mminilm,English,10,8,8,9,0.62
 hybrid + mminilm,follow-up,9,7,5,8,0.43
+bge-m3 + mminilm + links,all questions,53,50,42,,
+bge-m3 + mminilm + links,formal Arabic,22,22,22,,
+bge-m3 + mminilm + links,everyday Arabic,12,11,6,,
+bge-m3 + mminilm + links,English,10,10,10,,
+bge-m3 + mminilm + links,follow-up,9,7,4,,
