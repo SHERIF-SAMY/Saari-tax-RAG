@@ -1,4 +1,4 @@
-"""The whole search for one question: vectors, then the reranker, then the linked sources."""
+"""The whole search for one question, which may have two queries: vectors, then the reranker, then the linked sources."""
 import re
 from functools import lru_cache
 
@@ -20,12 +20,12 @@ def corpus():
     return chunks, units, parts, Links(chunks)
 
 
-def search(question, as_of, before=''):
+def search(queries, as_of):
     """Return the units for the answer step, best first: the top results, then the units linked to them."""
     chunks, _, parts, links = corpus()
-    query = f'{before} {question}'.strip()
-    scores = vectors('bge-m3', [with_context(c) for c in chunks]) @ vectors('bge-m3', [query], question=True)[0]
-    order = rerank('mminilm', [query], [best_units(chunks, scores)], parts)[0]
+    scores = vectors('bge-m3', queries, question=True) @ vectors('bge-m3', [with_context(c) for c in chunks]).T
+    orders = rerank('mminilm', queries, [best_units(chunks, s) for s in scores], parts)
+    order = list(dict.fromkeys(u for same_place in zip(*orders) for u in same_place))  # queries take turns
     return order[:TOP] + links.expand(order[:TOP], as_of, order)
 
 

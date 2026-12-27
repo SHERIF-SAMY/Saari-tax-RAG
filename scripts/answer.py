@@ -4,15 +4,14 @@
 checks goes back once with the reason, and after a second failure the user gets a refusal instead of a guess.
 """
 import json
-import os
 import sys
 from datetime import date
 
-from bm25 import ROOT
+import llm
+from rewrite import queries
 from search import search, sources
 from verify import ACTIONS, Rejected, check
 
-MODEL = os.environ.get('SAARI_MODEL', '')
 RULES = """You are Saari, an assistant for Egyptian tax law. People who do not know the law ask you, in everyday Arabic, formal Arabic or English.
 Use ONLY the numbered sources below. What you know from elsewhere may be out of date: never use it, not even to fill a small gap.
 
@@ -59,35 +58,27 @@ def prompt(question, found, as_of, before=''):
     return '\n\n'.join(parts + [f'# Question\n{question}'])
 
 
-def gemini(text):
-    from google import genai
-    env = dict(l.split('=', 1) for l in (ROOT / '.env').read_text(encoding='utf-8-sig').splitlines() if '=' in l and l[0] != '#')
-    client = genai.Client(api_key=env['GEMINI_API_KEY'].strip().strip('"\''))
-    reply = client.models.generate_content(model=MODEL, contents=text, config={
-        'temperature': 0, 'response_mime_type': 'application/json', 'response_schema': SCHEMA})
-    return reply.text
-
-
-def answer(question, as_of=None, before='', ask=gemini):
+def answer(question, as_of=None, before='', ask=llm.gemini):
     as_of = as_of or date.today().isoformat()
-    found = sources(search(question, as_of, before), as_of)
+    searched = queries(question, before, ask)
+    found = sources(search(searched, as_of), as_of)
     text, failures = prompt(question, found, as_of, before), []
     for _ in range(2):
-        reply = ask(text + (f'\n\n# Your last reply was rejected\n{failures[-1]}\nWrite the whole reply again.' if failures else ''))
+        reply = ask(text + (f'\n\n# Your last reply was rejected\n{failures[-1]}\nWrite the whole reply again.' if failures else ''), SCHEMA)
         try:
-            return {**check(json.loads(reply), found, f'{before} {question}'), 'failures': failures, 'given': [s['unit'] for s in found]}
+            return {**check(json.loads(reply), found, f'{before} {question}'), 'failures': failures, 'searched': searched, 'given': [s['unit'] for s in found]}
         except (Rejected, ValueError, KeyError, TypeError) as e:
             failures.append(f'{type(e).__name__}: {e}')
     return {'action': 'decline', 'answer': REFUSAL['ar' if is_arabic(question) else 'en'], 'missing': '', 'calculations': [], 'citations': [],
-            'failures': failures, 'given': [s['unit'] for s in found]}
+            'failures': failures, 'searched': searched, 'given': [s['unit'] for s in found]}
 
 
 if __name__ == '__main__':
     show, question = '--show' in sys.argv, ' '.join(a for a in sys.argv[1:] if a != '--show')
     today = date.today().isoformat()
     if show:
-        print(prompt(question, sources(search(question, today), today), today))
-    elif not MODEL:
+        print(prompt(question, sources(search([question], today), today), today))
+    elif not llm.MODEL:
         sys.exit('Set SAARI_MODEL first, or use --show.')
     else:
         done = answer(question)

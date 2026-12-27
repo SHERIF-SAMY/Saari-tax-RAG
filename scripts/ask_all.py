@@ -8,11 +8,10 @@ import sys
 import time
 
 import answer as step
+import llm
 from bm25 import ROOT, load
 from measure import questions
 from verify import numbers
-
-GAP = 5  # seconds between calls: the free tier limits requests per minute
 
 
 def score(q, gold, done):
@@ -24,29 +23,18 @@ def score(q, gold, done):
 
 
 if __name__ == '__main__':
-    step.MODEL, only = sys.argv[1], set(sys.argv[2:])
+    llm.MODEL, only = sys.argv[1], set(sys.argv[2:])
     asked = [json.loads(l) for l in (ROOT / 'eval/questions.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
     by_id = {q['id']: q for q in asked}
     gold = {q['id']: g for q, g, _ in questions(load())}
-    file = ROOT / f'eval/answers/{step.MODEL}.jsonl'
+    file = ROOT / f'eval/answers/{llm.MODEL}.jsonl'
     file.parent.mkdir(exist_ok=True)
     kept = {r['id']: r for r in map(json.loads, file.read_text(encoding='utf-8').splitlines())} if file.exists() else {}
-    last = 0
+    llm.GAP, llm.WAITS = 5, [15, 30, 60, 120, 240]  # still busy after the last wait: stop, never score it
 
-    def ask(text):
-        global last
-        for wait in (15, 30, 60, 120, 240, None):
-            time.sleep(max(0, last + GAP - time.time()))
-            last = time.time()
-            try:
-                reply = step.gemini(text)
-                replies.append(reply)
-                return reply
-            except Exception as e:  # busy or too many requests: wait. Anything else, or still busy at the end: stop, never score it.
-                if getattr(e, 'code', 0) not in (429, 500, 503) or wait is None:
-                    raise
-                print('  waiting:', getattr(e, 'code', ''), str(e)[:160], flush=True)
-                time.sleep(wait)
+    def ask(text, schema):
+        replies.append(llm.gemini(text, schema))
+        return replies[-1]
 
     for q in asked:
         if q['id'] in kept or only and q['id'] not in only:
@@ -59,7 +47,7 @@ if __name__ == '__main__':
         print(q['id'], done['action'], len(done['failures']), flush=True)
 
     scores = [(by_id[i], score(by_id[i], gold.get(i), r), r) for i, r in kept.items()]
-    print(f'{step.MODEL}: {len(scores)} questions')
+    print(f'{llm.MODEL}: {len(scores)} questions')
     for key in ('action', 'source', 'result'):
         values = [(q['id'], s[key]) for q, s, _ in scores if s[key] is not None]
         print(f"  {key:7}{sum(v for _, v in values)}/{len(values)}  wrong: {' '.join(i for i, v in values if not v)}")

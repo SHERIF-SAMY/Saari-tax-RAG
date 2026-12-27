@@ -14,7 +14,8 @@ from bm25 import DIGITS, LETTERS
 
 ACTIONS = ('answer', 'partial', 'clarify', 'decline')
 OPERATIONS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
-SCALES = {'ألف': 1e3, 'الف': 1e3, 'آلاف': 1e3, 'thousand': 1e3, 'k': 1e3, 'مليون': 1e6, 'ملايين': 1e6, 'million': 1e6, 'm': 1e6}
+SCALES = {'ألف': 1e3, 'الف': 1e3, 'آلاف': 1e3, 'thousand': 1e3, 'k': 1e3, 'مليون': 1e6, 'ملايين': 1e6, 'million': 1e6, 'm': 1e6,
+          'مليار': 1e9, 'مليارات': 1e9, 'billion': 1e9}
 
 
 # The laws often write a number as a word: ستين يوما, عشرين مليون جنيه, ثلاثة أشهر.
@@ -155,6 +156,7 @@ if __name__ == '__main__':
     assert 1200000 in numbers('ببيع بحوالي مليون و200 ألف') and 2500000 in numbers('about EGP 2.5 million')
     assert numbers('(٠,٢٥) فى الألف') >= {0.25} and 40000 in numbers('عليا 40 ألف جنيه')
     assert said('لا يجاوز عشرين مليون جنيه') >= {20, 20e6} and 25 in said('خمسة وعشرين يوما')
+    assert 50e9 in numbers('عن ٥٠ مليار جنيه') and 10e9 in numbers('at least 10 billion')
     assert calculate('40000 + min(65000, 40000)') == 80000 and calculate('1200000 * 0.5%') == 6000
     late = [{**law[0], 'facts': ['DEADLINE CLOSED: from 2025-02-13 to 2025-08-12']}]
     assert check({'action': 'answer', 'answer': 'لا، قفل في 12/8/2025 [1.0].'}, late, asked)['citations'][0]['facts'] == late[0]['facts']
