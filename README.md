@@ -68,65 +68,75 @@ flowchart TB
 
 Each part has one job, so it can change alone: another model is a setting, and a database would replace only `saari/corpus/store.py`.
 
-## Data pipeline
+## Pipeline: two paths
 
-This runs when a document is added, not when a question is asked.
-
-```mermaid
-flowchart TB
-    subgraph read ["1. Read"]
-        direction LR
-        PDF["Official<br/>PDF"] --> TYPE{{"Usable<br/>text layer?"}}
-        TYPE -- yes --> LAYER["Put the text in<br/>reading order"]
-        TYPE -- no --> OCR["OCR with<br/>several models"] --> FIX["Check differences<br/>against the scan"]
-        LAYER --> MD["Markdown with<br/>page numbers"]
-        FIX --> MD
-    end
-    subgraph split ["2. Split and check"]
-        direction LR
-        CHUNK["One article,<br/>one chunk"] --> ERR["Apply official<br/>corrections"] --> CHECK{{"Words, quotes,<br/>corrections OK?"}}
-        CHECK -- no --> STOP["The build<br/>stops"]
-        CHECK -- yes --> JSON[("chunks.jsonl")]
-    end
-    subgraph ready ["3. Ready to search"]
-        direction LR
-        VEC[("bge-m3<br/>vectors")]
-        WIN[("windows.csv<br/>deadlines")]
-        LINK[("links.csv<br/>related sources")]
-        VEC ~~~ WIN ~~~ LINK
-    end
-    read --> split --> ready
-```
-
-`windows.csv` and `links.csv` are written by hand. Tests check the dates, and that the evidence for each link is in the source.
-
-## Answer pipeline
+The system runs as two separate paths that meet only in the stored files. The offline path writes them when a document is added, and nobody waits for it. The online path reads them while a user waits, so a slow OCR job can never slow an answer. Dashed boxes are planned: today the developer adds each document and takes the decisions of the admin by hand.
 
 ```mermaid
 flowchart TB
-    subgraph understand ["1. Understand"]
-        direction LR
-        Q["Message"] --> GATE{{"Greeting or<br/>small talk?"}}
-        GATE -- yes --> HI["Model replies,<br/>no search"]
-        GATE -- no --> B{{"Follow-up or<br/>everyday Arabic?"}}
-        B -- yes --> R["Model rewrites it<br/>for the search"] --> READY["Search<br/>queries"]
-        B -- no --> READY
+    subgraph A ["Path A: offline (a new law or amendment, nobody waits)"]
+        direction TB
+        subgraph A_1 [" "]
+            direction LR
+            A1["<b>A1 Admin uploads</b><br/>a law, amendment<br/>or decision"]:::planned --> A2["<b>A2 Read</b><br/>text layer, or OCR<br/>with several models"] --> A3["<b>A3 Chunk</b><br/>one article,<br/>one chunk"] --> A4["<b>A4 Relate</b><br/>which articles it<br/>amends or explains"]
+        end
+        subgraph A_2 [" "]
+            direction LR
+            A5{{"<b>A5 Checks</b><br/>words, dates,<br/>links"}} -- pass --> A6{{"<b>A6 Admin decides</b><br/>sees doubts, dates<br/>and links"}}:::planned
+            A5 -- fail --> AX["Stop and show<br/>the reason"]:::fail
+            A6 -- approve --> A7["<b>A7 Embed and<br/>publish</b><br/>as a new version"]
+            A6 -- edit --> A5
+            A6 -- reject --> AR["Nothing is<br/>published"]:::fail
+        end
+        A_1 --> A_2
     end
-    subgraph find ["2. Find the sources"]
+    subgraph S ["Shared stores: written by path A, read by path B"]
         direction LR
-        S["Embeddings:<br/>top 20"] --> K["Reranker:<br/>best 5"] --> L["Linked sources:<br/>up to 5 more"] --> T["Deadlines: open or<br/>closed on that date"]
+        S1[("Vectors<br/>of the chunks")]:::store
+        S2[("chunks.jsonl<br/>text and metadata")]:::store
+        S3[("windows.csv<br/>deadlines")]:::store
+        S4[("links.csv<br/>related sources")]:::store
+        S5["Same embedding<br/>model in A7, B4"]:::config
+        S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5
     end
-    subgraph answer ["3. Answer and check"]
-        direction LR
-        G["Model proposes,<br/>points to sentences"] --> V{{"Code checks<br/>sources, numbers"}}
-        V -- "wrong once" --> G
-        V -- good --> A["Exact quotes and<br/>calculated amounts"]
-        V -- "wrong twice" --> N["Decline"]
+    subgraph B ["Path B: online (the user is waiting)"]
+        direction TB
+        subgraph B_1 [" "]
+            direction LR
+            B1["<b>B1 Message</b><br/>user and<br/>session id"] --> B2["<b>B2 Hide</b><br/>ids, phones,<br/>emails"] --> B3{{"<b>B3 Intent gate</b><br/>small talk?"}} -- "tax question" --> B4["<b>B4 Query</b><br/>rewrite if needed,<br/>then embed"]
+            B3 -- "small talk" --> BS["Model replies,<br/>no search"]:::done
+        end
+        subgraph B_2 [" "]
+            direction LR
+            B5["<b>B5 Search</b><br/>top 20 chunks"] --> B6["<b>B6 Rerank</b><br/>keep the best 5"] --> B7["<b>B7 Add</b><br/>up to 5<br/>linked sources"] --> B8["<b>B8 Date</b><br/>deadlines open<br/>or closed"]
+        end
+        subgraph B_3 [" "]
+            direction LR
+            B9["<b>B9 Generate</b><br/>Gemini proposes<br/>an answer"] --> B10{{"<b>B10 Output check</b><br/>sources, numbers,<br/>units"}}
+            B10 -- "wrong once" --> B9
+            B10 -- pass --> B11["<b>B11 Answer</b><br/>exact quotes,<br/>calculated amounts"]:::done
+            B10 -- "wrong twice or<br/>model down" --> BF["<b>Fallback</b><br/>fixed reply, offer<br/>customer service"]:::fail
+            B11 -- save --> DB[("chats.db<br/>history, tickets")]:::store
+            BF -- save --> DB
+        end
+        B_1 --> B_2 --> B_3
     end
-    understand --> find --> answer
+    A --> S --> B
+    classDef planned stroke-dasharray: 5 5
+    classDef store fill:#e1d5e7,stroke:#9673a6,color:#222
+    classDef config fill:#fff2cc,stroke:#d6b656,color:#222
+    classDef done fill:#d5e8d4,stroke:#82b366,color:#222
+    classDef fail fill:#f8cecc,stroke:#b85450,color:#222
+    style A fill:#f1f8ee,stroke:#82b366,color:#222
+    style S fill:#f6f1f9,stroke:#9673a6,color:#222
+    style B fill:#edf3fb,stroke:#6c8ebf,color:#222
+    classDef row fill:none,stroke:none
+    class A_1,A_2,B_1,B_2,B_3 row
 ```
 
-A reply is one of four kinds: a full answer, a partial answer, a question back to the user, or a refusal because the sources do not cover it.
+**Path A.** The machine prepares and a person decides: one wrong date or article number would mislead every user, so nothing reaches the users before an approval. Today `windows.csv` and `links.csv` are written by hand, and tests check the dates and the evidence for each link.
+
+**Path B.** A reply is one of four kinds: a full answer, a partial answer, a question back to the user, or a refusal because the sources do not cover it.
 
 The model never copies the law and never writes the result of a calculation: it points to a sentence, and code fetches the text and does the arithmetic.
 
@@ -146,7 +156,8 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | `scripts/` | one-time data work: download, OCR, conversion to Markdown |
 
 ```bash
-python -m saari.corpus.chunks          # build the chunks
+python -m saari.corpus.chunks          # path A: build and check the chunks
+python -m saari.retrieval.embeddings bge-m3   # path A: build their vectors
 python -m saari                        # chat in the terminal (--sessions lists old chats)
 python -m saari.support                # questions sent to customer service
 python -m evaluation.measure_search    # measure the search

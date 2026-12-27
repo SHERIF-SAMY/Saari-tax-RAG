@@ -1,4 +1,6 @@
-"""Search by meaning. Usage: python -m saari.retrieval.embeddings e5-small|bge-m3 "question"
+"""Search by meaning. Usage: python -m saari.retrieval.embeddings e5-small|bge-m3 ["question"]
+
+Without a question it only builds the vectors of the chunks: run it after the chunks change, so that no user waits for it.
 
 A model turns each text into a vector, and texts with close meanings get close vectors. The score of a chunk is
 the cosine between its vector and the vector of the question.
@@ -51,7 +53,10 @@ def vectors(name, texts, question=False):
 if __name__ == '__main__':
     name, query = sys.argv[1], ' '.join(sys.argv[2:])
     chunks = load()
-    scores = vectors(name, [with_context(c) for c in chunks]) @ vectors(name, [query], question=True)[0]
+    of_chunks = vectors(name, [with_context(c) for c in chunks])
+    if not query:
+        raise SystemExit(f'{len(chunks)} chunks have their vectors')
+    scores = of_chunks @ vectors(name, [query], question=True)[0]
     for unit in best_units(chunks, scores)[:5]:
         i = max((i for i, c in enumerate(chunks) if c['unit'] == unit), key=scores.__getitem__)
         print(f"{scores[i]:.3f}  {chunks[i]['cite']}")
