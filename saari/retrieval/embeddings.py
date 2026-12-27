@@ -1,4 +1,4 @@
-"""Search by meaning. Usage: python scripts/embed.py e5-small|bge-m3 "question"
+"""Search by meaning. Usage: python -m saari.retrieval.embeddings e5-small|bge-m3 "question"
 
 A model turns each text into a vector, and texts with close meanings get close vectors. The score of a chunk is
 the cosine between its vector and the vector of the question.
@@ -11,11 +11,12 @@ from functools import lru_cache
 
 import numpy as np
 
-from bm25 import ROOT, best_units, load, with_context
+from saari.config import DATA, settings
+from saari.corpus.store import best_units, load, with_context
 
 MODELS = {  # name: (where it is, what the model wants before a question, and before a passage)
     'e5-small': ('intfloat/multilingual-e5-small', 'query: ', 'passage: '),
-    'bge-m3': (os.environ.get('BGE_M3', 'D:/saari/models/bge-m3'), '', ''),
+    'bge-m3': (settings.embedder_path, '', ''),
 }
 
 
@@ -27,10 +28,12 @@ def load_model(path):
 
 
 def vectors(name, texts, question=False):
-    """One unit vector for each text. Only texts that are not in the cache go through the model."""
+    """One unit vector for each text. Only texts that are not in the cache go through the model.
+
+    A question is written to the cache only when settings.keep_questions is on."""
     path, before_question, before_passage = MODELS[name]
     texts = [(before_question if question else before_passage) + t for t in texts]
-    file = ROOT / 'data/vectors' / f'{name}.npz'
+    file = DATA / 'vectors' / f'{name}.npz'
     known = dict(np.load(file)) if file.exists() else {}
     keys = [hashlib.sha256(t.encode()).hexdigest() for t in texts]
     new = {k: t for k, t in zip(keys, texts) if k not in known}
@@ -39,8 +42,9 @@ def vectors(name, texts, question=False):
         longest = max(len(model.tokenizer(t)['input_ids']) for t in new.values())
         print(f'{name}: {len(new)} new texts, longest {longest} tokens, the model reads {model.max_seq_length}', file=sys.stderr)
         known.update(zip(new, model.encode(list(new.values()), batch_size=8, normalize_embeddings=True)))
-        file.parent.mkdir(exist_ok=True)
-        np.savez(file, **known)
+        if not question or settings.keep_questions:
+            file.parent.mkdir(exist_ok=True)
+            np.savez(file, **known)
     return np.array([known[k] for k in keys])
 
 

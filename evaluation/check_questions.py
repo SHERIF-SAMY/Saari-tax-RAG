@@ -1,16 +1,16 @@
-"""Check the evaluation questions and build the review sheet. Usage: python scripts/check_eval.py
+"""Check the evaluation questions and build the review sheet. Usage: python -m evaluation.check_questions
 
 Fails if a quote is not found word for word under the stated heading and page, or if a recorded
 calculation does not give its result. This proves the
 source exists, not that the answer is right: that needs a person, using eval/review.md.
 """
-import json
 import re
 from collections import Counter
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-MD, EVAL = ROOT / 'data/md', ROOT / 'eval'
+from evaluation.questions import load_questions
+from saari.config import DATA, EVAL
+
+MD = DATA / 'md'
 
 
 def squash(text):
@@ -34,19 +34,9 @@ def passage(doc, heading, page):
     return squash(' '.join(out))
 
 
-def load():
-    items = [json.loads(l) for l in (EVAL / 'questions.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
-    by_id = {q['id']: q for q in items}
-    assert len(by_id) == len(items), 'duplicate id'
-    for q in items:  # a translated question shares the sources of its Arabic pair
-        if isinstance(q['sources'], str):
-            q['sources'] = by_id[q['sources']]['sources']
-    return items
-
-
 if __name__ == '__main__':
-    items, bad = load(), []
-    by_id = {q['id']: q for q in items}
+    by_id, bad = load_questions(), []
+    items = list(by_id.values())
     sheet = ['# مراجعة أسئلة التقييم', 'اكتب قدام كل سؤال: صح، أو غلط، أو مش واضح.']
     for q in items:
         assert bool(q['sources']) != (q['expect'] == 'decline'), f"{q['id']}: only declined questions have no source"

@@ -1,4 +1,4 @@
-"""Measure retrieval on the evaluation set. Usage: python scripts/measure.py [model ...]
+"""Measure retrieval on the evaluation set. Usage: python -m evaluation.measure_search [model ...]
 
 A question counts only if it has sources: questions to decline are for the answer step.
   first   one of its sources is in the top 5 units (top20: in the top 20)
@@ -7,42 +7,25 @@ A question counts only if it has sources: questions to decline are for the answe
 Writes eval/results.csv, and the rank of every source to eval/ranks.csv.
 """
 import csv
-import json
-import re
 import sys
 
-from bm25 import BM25, ROOT, best_units, load, normal, raw, stemmed, with_context
-from embed import MODELS, vectors
-from links import Links
-from rerank import RERANKERS, rerank
+from evaluation.questions import group, questions
+from saari.config import EVAL, settings
+from saari.corpus.links import Links
+from saari.corpus.store import best_units, load, with_context
+from saari.retrieval.bm25 import BM25
+from saari.retrieval.embeddings import MODELS, vectors
+from saari.retrieval.reranker import RERANKERS, rerank
+from saari.text import normal, raw, stemmed
 
 TOP = 5
 GROUPS = ('all questions', 'formal Arabic', 'everyday Arabic', 'English', 'follow-up')
-
-
-def questions(chunks):
-    """Each question with the units that hold each of its sources, and the turn before it."""
-    squash = lambda s: re.sub(r'\s+', ' ', s)
-    published = [squash(c.get('original', {}).get('text', c['text'])) for c in chunks]
-    every = {q['id']: q for q in map(json.loads, (ROOT / 'eval/questions.jsonl').read_text(encoding='utf-8').splitlines())}
-    for q in every.values():
-        sources = q['sources'] if isinstance(q['sources'], list) else every[q['sources']]['sources']
-        gold = {frozenset(c['unit'] for c, text in zip(chunks, published)
-                          if c['doc'] == s['doc'] and s['page'] in c['pages'] and squash(s['quote']) in text) for s in sources}
-        assert all(gold), q['id']
-        if gold:
-            yield q, sorted(gold, key=sorted), every[q['after']]['question'] if q.get('after') else ''
 
 
 def ranks(order, gold):
     """The place of each source, or None when it was not found at all."""
     place = {u: i for i, u in enumerate(order, 1)}
     return [min((place[u] for u in units if u in place), default=None) for units in gold]
-
-
-def group(q):
-    return 'follow-up' if q['type'] == 'followup' else 'English' if q['lang'] == 'en' else \
-        'everyday Arabic' if q['type'] in ('dialect', 'scenario') or q['id'] == 'c05' else 'formal Arabic'
 
 
 def summary(found):
@@ -62,6 +45,7 @@ def fuse(*orders):
 
 
 if __name__ == '__main__':
+    settings.keep_questions = True
     chunks = load()
     asked = list(questions(chunks))
     texts, contexts = [c['text'] for c in chunks], [with_context(c) for c in chunks]
@@ -118,7 +102,7 @@ if __name__ == '__main__':
             table.append({'method': 'bge-m3 + mminilm + links', 'group': g, **r, 'top20': '', 'MRR': ''})
         methods['bge-m3 + mminilm + links'] = None
     for file, lines in (('results.csv', table), ('ranks.csv', detail)):
-        with (ROOT / 'eval' / file).open('w', encoding='utf-8', newline='') as f:
+        with (EVAL / file).open('w', encoding='utf-8', newline='') as f:
             w = csv.DictWriter(f, lines[0], lineterminator='\n')
             w.writeheader()
             w.writerows(lines)

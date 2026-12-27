@@ -2,13 +2,12 @@
 import re
 from functools import lru_cache
 
-from bm25 import best_units, load, with_context
-from embed import vectors
-from links import Links
-from rerank import rerank
-from versions import status
-
-TOP = 5
+from saari.config import settings
+from saari.corpus.links import Links
+from saari.corpus.store import best_units, load, with_context
+from saari.corpus.versions import status
+from saari.retrieval.embeddings import vectors
+from saari.retrieval.reranker import rerank
 
 
 @lru_cache(maxsize=1)
@@ -17,16 +16,17 @@ def corpus():
     for c in chunks:
         units.setdefault(c['unit'], []).append(c)
         parts.setdefault(c['unit'], []).append(with_context(c))
-    return chunks, units, parts, Links(chunks)
+    return chunks, units, parts, Links(chunks), vectors(settings.embedder, [with_context(c) for c in chunks])
 
 
 def search(queries, as_of):
     """Return the units for the answer step, best first: the top results, then the units linked to them."""
-    chunks, _, parts, links = corpus()
-    scores = vectors('bge-m3', queries, question=True) @ vectors('bge-m3', [with_context(c) for c in chunks]).T
-    orders = rerank('mminilm', queries, [best_units(chunks, s) for s in scores], parts)
+    chunks, _, parts, links, passages = corpus()
+    scores = vectors(settings.embedder, queries, question=True) @ passages.T
+    orders = rerank(settings.reranker, queries, [best_units(chunks, s) for s in scores], parts)
     order = list(dict.fromkeys(u for same_place in zip(*orders) for u in same_place))  # queries take turns
-    return order[:TOP] + links.expand(order[:TOP], as_of, order)
+    best = order[:settings.top]
+    return best + links.expand(best, as_of, order, settings.linked)
 
 
 def sentences(text):
@@ -43,7 +43,7 @@ def sentences(text):
 
 def sources(units, as_of):
     """What the model reads about each unit. Dates are compared here, so the model is told the state of a deadline."""
-    _, by_unit, _, links = corpus()
+    _, by_unit, _, links, _ = corpus()
     kinds = {1: 'law', 2: 'ministerial decision', 3: 'tax authority instructions', 4: 'guide or form (lowest authority)'}
     out = []
     for n, unit in enumerate(units, 1):

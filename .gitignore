@@ -27,11 +27,12 @@ data/ocr_runs/
 data/ocr/
 data/md/
 
-# Review sheet built by scripts/check_eval.py
+# Review sheet built by evaluation/check_questions.py
 eval/review.md
 
-# Built by scripts/chunks.py
+# Built by saari/corpus/chunks.py
 data/chunks.jsonl
 
-# Built by scripts/embed.py
+# Built by saari/retrieval/embeddings.py
 data/vectors/
+.pytest_cache/

@@ -1,4 +1,4 @@
-"""Bring the sources that belong together, even when the search missed them. Usage: python scripts/links.py
+"""Bring the sources that belong together, even when the search missed them.
 
 For each result, in this order, up to EXTRA units in total:
   1. what changes the answer    the decision that extended a deadline (data/windows.csv), an official correction and its article
@@ -10,8 +10,9 @@ Each row of data/links.csv was checked by hand and has its evidence, a phrase fr
 import re
 from collections import Counter
 
-from bm25 import DIGITS, load
-from versions import rows, status
+from saari.corpus.store import rows
+from saari.corpus.versions import status
+from saari.text import DIGITS
 
 EXTRA = 5
 RELATIONS = {'based_on', 'explains', 'steps'}
@@ -68,10 +69,3 @@ def check(links, chunks):
         if l['relation'] == 'explains' and cited and re.search(r'\d', cited[0].translate(DIGITS)):
             article = re.search(r'\d+', heading[l['target']].translate(DIGITS))[0]
             assert article in re.findall(r'\d+', cited[0].translate(DIGITS)), f'the evidence cites another article: {l}'
-
-
-if __name__ == '__main__':
-    chunks = load()
-    found = Links(chunks)
-    check(found.links, chunks)
-    print(f"{len(found.links)} links checked: {dict(Counter(l['relation'] for l in found.links))}")

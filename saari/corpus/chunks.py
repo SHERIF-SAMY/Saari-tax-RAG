@@ -1,4 +1,4 @@
-"""Split the Markdown documents into chunks for retrieval. Usage: python scripts/chunks.py
+"""Split the Markdown documents into chunks for retrieval. Usage: python -m saari.corpus.chunks
 
 One chunk is one legal unit, not a fixed number of words:
   laws and decisions   one article
@@ -17,15 +17,14 @@ import json
 import re
 import statistics
 from collections import Counter
-from pathlib import Path
 
-from versions import rows
+from saari.config import DATA, EVAL
+from saari.corpus.store import rows
+from saari.text import DIGITS
 
-ROOT = Path(__file__).resolve().parent.parent
-MD, OUT = ROOT / 'data/md', ROOT / 'data/chunks.jsonl'
+MD, OUT = DATA / 'md', DATA / 'chunks.jsonl'
 MAX_WORDS = 250
 PAGE = re.compile(r'<!-- page (\d+) -->')
-DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 SKIP_PAGES = {'guide-package-1': {1, 2, 3, 4, 12, 25, 31, 47, 48}}  # cover, foreword, contents, divider pages, closing words
 ITEM = {'instructions-17-2025': r'- في |- تسري |- يجوز |- بالنسبة ', 'instructions-25-2025': r'[٠-٩]+- '}
 
@@ -201,7 +200,7 @@ def check_words(doc, text, chunks, left):
 
 def check_quotes(chunks):
     squash = lambda s: re.sub(r'\s+', ' ', s)
-    questions = {q['id']: q for q in map(json.loads, (ROOT / 'eval/questions.jsonl').read_text(encoding='utf-8').splitlines())}
+    questions = {q['id']: q for q in map(json.loads, (EVAL / 'questions.jsonl').read_text(encoding='utf-8').splitlines())}
     n = 0
     for q in questions.values():
         for s in q['sources'] if isinstance(q['sources'], list) else []:
