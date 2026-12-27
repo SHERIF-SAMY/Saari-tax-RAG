@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: SecretStr = Field(SecretStr(''), validation_alias='GEMINI_API_KEY')
     model: str = 'google_genai:gemini-3.5-flash-lite'  # provider:name, as LangChain writes it
-    timeout: int = 180            # seconds for one reply: without it a lost connection waits for ever
+    timeout: int = 20             # seconds for one reply. Three tries must not keep a user waiting for minutes
     attempts: int = 3             # tries when the model is busy
     calls_per_minute: float = 0   # 0 is no limit. The free tier has one.
 
@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     reranker: str = 'mminilm'
     top: int = 5                  # results of the search
     linked: int = 5               # sources that links may add to them
+    remembered: int = 3           # earlier questions of the chat that the model sees
+    database: str = f"sqlite:///{(DATA / 'chats.db').as_posix()}"  # chats of the users. postgresql://... in production
     keep_questions: bool = False  # only the evaluation keeps vectors of questions on disk: users' questions are private
 
 

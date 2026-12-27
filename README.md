@@ -46,19 +46,21 @@ flowchart TB
     end
     subgraph saari ["saari package"]
         direction LR
-        ANSWER["<b>answering</b><br/>LangGraph flow,<br/>memory, checks"]
+        ANSWER["<b>answering</b><br/>LangGraph flow,<br/>checks"]
         SEARCH["<b>retrieval</b><br/>embeddings,<br/>reranker"]
         CORPUS["<b>corpus</b><br/>versions, links,<br/>deadlines"]
         ANSWER -- "question, date" --> SEARCH -- "reads" --> CORPUS
     end
     LLM["Gemini<br/>via LangChain"]
     FILES[("chunks, CSV<br/>tables, vectors")]
+    CHATS[("chats.db<br/>users, sessions,<br/>support tickets")]
     EVAL["<b>evaluation</b><br/>61 questions"]
     LF["Langfuse<br/>traces, ratings"]:::planned
     users --> saari
     saari -- "sources" --> LLM
     LLM -- "proposed answer" --> saari
     saari -- "loads" --> FILES
+    saari -- "history" --> CHATS
     EVAL -- "measures" --> saari
     saari -.-> LF
     classDef planned stroke-dasharray: 5 5
@@ -104,7 +106,9 @@ flowchart TB
 flowchart TB
     subgraph understand ["1. Understand"]
         direction LR
-        Q["Question"] --> B{{"Follow-up or<br/>everyday Arabic?"}}
+        Q["Message"] --> GATE{{"Greeting or<br/>small talk?"}}
+        GATE -- yes --> HI["Model replies,<br/>no search"]
+        GATE -- no --> B{{"Follow-up or<br/>everyday Arabic?"}}
         B -- yes --> R["Model rewrites it<br/>for the search"] --> READY["Search<br/>queries"]
         B -- no --> READY
     end
@@ -126,6 +130,8 @@ A reply is one of four kinds: a full answer, a partial answer, a question back t
 
 The model never copies the law and never writes the result of a calculation: it points to a sentence, and code fetches the text and does the arithmetic.
 
+Each user has sessions, and each session keeps its own history. When Saari declines or the model is down, the user can send the question to customer service, and the reply appears in the same session. National ids, mobile numbers and emails are hidden before a question is stored or sent to the model.
+
 ## Code
 
 | Path | What it holds |
@@ -134,13 +140,15 @@ The model never copies the law and never writes the result of a calculation: it 
 | `saari/corpus/` | chunks, legal versions and deadlines, links between sources |
 | `saari/retrieval/` | embeddings, reranker, BM25 baseline, the whole search |
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
+| `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
 | `scripts/` | one-time data work: download, OCR, conversion to Markdown |
 
 ```bash
 python -m saari.corpus.chunks          # build the chunks
-python -m saari                        # chat in the terminal
+python -m saari                        # chat in the terminal (--sessions lists old chats)
+python -m saari.support                # questions sent to customer service
 python -m evaluation.measure_search    # measure the search
 python -m pytest                       # run the tests
 ```

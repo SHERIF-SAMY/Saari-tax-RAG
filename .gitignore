@@ -36,3 +36,6 @@ data/chunks.jsonl
 # Built by saari/retrieval/embeddings.py
 data/vectors/
 .pytest_cache/
+
+# Chats of the users
+data/chats.db*

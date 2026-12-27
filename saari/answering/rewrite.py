@@ -10,13 +10,38 @@ EVERYDAY = {w.translate(LETTERS) for w in (
     'ينفع اللي عشان علشان دلوقتي لسه برضو بردو طب يعني حاجة دي ده دول احنا إحنا هو أنا عندي عليا معايا بقى أوي اوي خالص '
     'هدفع هعمل هروح ببيع بشتغل كام مين جه راح يا').split()}
 
+GREETINGS = {w.translate(LETTERS) for w in ('السلام سلام عليكم ورحمة الله وبركاته وبركاتة اهلا أهلا وسهلا بيك مرحبا مرحبًا هاي هلو ازيك إزيك صباح مساء '
+             'الخير النور ساري hi hello hey good morning evening afternoon there saari').split()}
+THANKS = {w.translate(LETTERS) for w in 'شكرا شكرًا متشكر متشكرة جدا جدًا تسلم الف ألف شكر thanks thank you very much'.split()}
+
+
+def words_of(question):
+    return {''.join(ch for ch in w if ch.isalnum()) for w in question.lower().translate(LETTERS).split()} - {''}
+
+
+# Parts of words that show a question for the search, so the gate costs it nothing.
+TAX_PARTS = [w.translate(LETTERS) for w in ('ضري ضراي قانون ماده إقرار دفع سدد سداد بيع بعت شرا تاجر مبيعات أرباح رسوم سجل طلب نموذج موعد ميعاد إعفا غرام '
+             'تأخير منازع مأموري شق عقار أسهم دمغ فاتور tax vat law file pay sell sold sale income profit register deadline').split()]
+SHORT = 6
+
+
+def is_greeting(question):
+    """The message is only a greeting or thanks."""
+    return bool(words_of(question)) and words_of(question) <= GREETINGS | THANKS
+
+
+def maybe_small_talk(question):
+    """Worth asking the model if this needs a search at all: a bare greeting, or a short message without a number or a tax word."""
+    words = words_of(question)
+    return is_greeting(question) or 0 < len(question.split()) <= SHORT and not any(ch.isdigit() for ch in question) \
+        and not any(part in w for part in TAX_PARTS for w in words)
+
 
 def reason(question, before=''):
     """Why this question must be rewritten, or '' when its own words are enough."""
     if before:
         return 'follow-up'
-    words = {''.join(ch for ch in w if ch.isalnum()) for w in question.translate(LETTERS).split()}
-    return 'everyday' if words & EVERYDAY else ''
+    return 'everyday' if words_of(question) & EVERYDAY else ''
 
 
 def own_words(question, before=''):

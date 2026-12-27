@@ -3,14 +3,15 @@ import json
 from datetime import date
 
 import pytest
+from google.genai.errors import ServerError
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
-from langgraph.checkpoint.memory import InMemorySaver
 
 from saari.answering import graph
 from saari.answering.model import busy
-from saari.answering.prompts import REFUSAL
-from saari.answering.rewrite import reason, safe
+from saari.answering.prompts import GREETING, REFUSAL, UNAVAILABLE
+from saari.answering.rewrite import maybe_small_talk, reason, safe
+from saari.config import settings
 
 SOURCES = [{'n': 1, 'unit': 'a', 'cite': 'مادة 42', 'doc': 'x', 'pages': [2], 'authority': 'law', 'facts': [],
             'sentences': ['تفرض ضريبة بسعر ٢,٥٪ على إجمالى قيمة التصرف']}]
@@ -59,22 +60,71 @@ def test_second_failure_is_a_refusal(second):
     assert out['result']['answer'] == REFUSAL['ar'] and len(out['failures']) == 2
 
 
-def test_thread_remembers_the_question_before(searched):
+def turns(*questions):
+    return [{'question': q, 'answer': 'رد'} for q in questions]
+
+
+def test_follow_up_uses_the_question_before(searched):
     rewritten = {'queries': ['موعد سداد الضريبة على التصرفات العقارية']}
-    model = FakeModel(GOOD, rewritten, GOOD)
-    chat, thread = graph.build(model, InMemorySaver()), {'configurable': {'thread_id': '1'}}
-    chat.invoke({'question': FORMAL}, thread)
-    out = chat.invoke({'question': 'طب أدفعها إمتى؟'}, thread)
-    assert FORMAL in model.prompts[1] and searched[1] == rewritten['queries'] and len(out['history']) == 2
-    other = chat.get_state({'configurable': {'thread_id': '2'}})
-    assert not other.values, 'another user sees nothing of this thread'
+    model = FakeModel(rewritten, GOOD)
+    graph.build(model).invoke({'question': 'طب أدفعها إمتى؟', 'history': turns(FORMAL)})
+    assert FORMAL in model.prompts[0] and searched == [rewritten['queries']]
 
 
-def test_open_thread_does_not_keep_an_old_date(monkeypatch):
-    chat, thread = graph.build(FakeModel(GOOD, GOOD), InMemorySaver()), {'configurable': {'thread_id': '1'}}
-    monkeypatch.setattr(graph, 'reason', lambda *_: '')
-    assert chat.invoke({'question': FORMAL, 'as_of': '2025-06-01'}, thread)['day'] == '2025-06-01'
-    assert chat.invoke({'question': FORMAL}, thread)['day'] == date.today().isoformat()
+def test_third_turn_still_knows_the_subject():
+    model = FakeModel({'queries': ['مكان سداد الضريبة على التصرفات العقارية']}, GOOD)
+    graph.build(model).invoke({'question': 'وأدفعها فين؟', 'history': turns(FORMAL, 'طب أدفعها إمتى؟')})
+    assert all(FORMAL in p for p in model.prompts)
+
+
+def test_the_date_is_today_when_it_is_not_given():
+    assert graph.begin({'question': FORMAL})['as_of'] == date.today().isoformat()
+    assert graph.begin({'question': FORMAL, 'as_of': '2025-06-01'})['as_of'] == '2025-06-01'
+
+
+def talk(kind, reply=''):
+    return {'kind': kind, 'reply': reply}
+
+
+def test_greeting_is_answered_by_the_model_without_a_search(searched):
+    out = graph.ask(graph.build(FakeModel(talk('small_talk', 'صباح الفل! أساعدك في إيه؟'))), 'صباح الفل')
+    assert out['action'] == 'small_talk' and out['answer'] == 'صباح الفل! أساعدك في إيه؟' and not searched
+
+
+def test_short_tax_question_goes_on_to_the_search(searched):
+    out = graph.ask(graph.build(FakeModel(talk('tax'), {'queries': ['مكان السداد']}, GOOD)), 'طب وفين؟', turns(FORMAL))
+    assert out['action'] == 'answer' and searched == [['مكان السداد']]
+
+
+def test_small_talk_reply_with_a_number_is_not_shown():
+    out = graph.ask(graph.build(FakeModel(talk('small_talk', 'أهلًا! الضريبة 14% على كل حاجة'))), 'سلام عليكم')
+    assert out['answer'] == GREETING['ar']
+
+
+@pytest.mark.parametrize('text, maybe', [('السلام عليكم ورحمة الله', True), ('Hello!', True), ('ألف شكر', True), ('??', True), ('انت مين؟', True),
+                                         ('سلام عليكم، عندي محل وعايز أعرف عليا إيه بالظبط', False), ('ضريبة الدمغة كام؟', False),
+                                         ('ببيع بـ 700 ألف', False), (FORMAL, False)])
+def test_only_short_messages_without_tax_words_reach_the_gate(text, maybe):
+    assert maybe_small_talk(text) == maybe
+
+
+def down():
+    error = RuntimeError('wrapped by LangChain')
+    error.__cause__ = ServerError(503, {'error': {'message': 'busy', 'status': 'UNAVAILABLE'}})
+    return error
+
+
+def test_model_down_gives_a_fixed_reply(monkeypatch):
+    monkeypatch.setattr(settings, 'attempts', 1)
+    chat = graph.build(FakeModel(down(), GOOD, down()))
+    assert graph.ask(chat, FORMAL)['answer'] == UNAVAILABLE['ar']
+    assert graph.ask(chat, FORMAL)['action'] == 'answer'
+    assert graph.ask(chat, 'سلام عليكم')['answer'] == GREETING['ar']
+
+
+def test_a_bug_is_not_hidden_as_a_busy_model():
+    with pytest.raises(ZeroDivisionError):
+        graph.ask(graph.build(FakeModel(ZeroDivisionError())), FORMAL)
 
 
 def test_wrong_key_is_not_tried_again():

@@ -35,12 +35,12 @@ if __name__ == '__main__':
     parser.add_argument('ids', nargs='*')
     args = parser.parse_args()
     # A busy model is tried again for some minutes. Still busy after that: stop, and never score it.
-    settings.keep_questions, settings.attempts, settings.calls_per_minute = True, 6, 12 if 'lite' in args.model else 4.5
+    settings.timeout, settings.keep_questions, settings.attempts, settings.calls_per_minute = 180, True, 6, 12 if 'lite' in args.model else 4.5
     by_id = load_questions()
     gold = {q['id']: g for q, g, _ in questions(load())}
     kept, saved = replies_of(args.model), replies_of(args.search_of)
     if args.search_of:
-        graph.needs_rewrite = lambda state: 'search'
+        graph.gate = lambda state: 'search'
         begin = graph.begin
         graph.begin = lambda state: {**begin(state), 'queries': saved[current]['searched']}
     ask = graph.build(graph.chat_model(args.model))
