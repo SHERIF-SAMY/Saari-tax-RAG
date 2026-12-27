@@ -11,6 +11,8 @@ def chat_model(name=None):
     name = name or settings.model
     provider = name.split(':')[0] if ':' in name else 'google_genai'
     extra = {'google_api_key': settings.gemini_api_key.get_secret_value()} if provider == 'google_genai' else {}
+    if settings.thinking and provider == 'google_genai':
+        extra['thinking_level'] = settings.thinking
     if settings.calls_per_minute:
         extra['rate_limiter'] = InMemoryRateLimiter(requests_per_second=settings.calls_per_minute / 60)
     # The graph tries again, so the model itself does not.

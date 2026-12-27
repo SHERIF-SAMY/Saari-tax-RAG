@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     gemini_api_key: SecretStr = Field(SecretStr(''), validation_alias='GEMINI_API_KEY')
     model: str = 'google_genai:gemini-3.5-flash-lite'  # provider:name, as LangChain writes it
+    thinking: str = 'high'        # how much a Gemini model thinks before it writes: low, medium, high, or '' for its default
     timeout: int = 20             # seconds for one reply. Three tries must not keep a user waiting for minutes
     attempts: int = 3             # tries when the model is busy
     calls_per_minute: float = 0   # 0 is no limit. The free tier has one.

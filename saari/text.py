@@ -14,8 +14,8 @@ WORDS = {}
 for value, names in {1: 'واحد واحدة', 2: 'اثنين اثنان اثنتين اتنين', 3: 'ثلاث ثلاثة تلات', 4: 'أربع أربعة', 5: 'خمس خمسة', 6: 'ست ستة',
                      7: 'سبع سبعة', 8: 'ثمان ثماني ثمانية', 9: 'تسع تسعة', 10: 'عشر عشرة', 20: 'عشرين عشرون', 30: 'ثلاثين ثلاثون',
                      40: 'أربعين أربعون', 50: 'خمسين خمسون', 60: 'ستين ستون', 70: 'سبعين سبعون', 80: 'ثمانين ثمانون',
-                     90: 'تسعين تسعون', 100: 'مائة مئة', 200: 'مائتين مائتي', 300: 'ثلاثمائة', 400: 'أربعمائة', 500: 'خمسمائة',
-                     600: 'ستمائة', 700: 'سبعمائة', 800: 'ثمانمائة', 900: 'تسعمائة', 2000: 'ألفين ألفي', 2000000: 'مليونين مليوني', 0.5: 'نصف', 0.25: 'ربع'}.items():
+                     90: 'تسعين تسعون', 100: 'مائة مئة', 200: 'مائتين مائتي مائتان', 300: 'ثلاثمائة', 400: 'أربعمائة', 500: 'خمسمائة',
+                     600: 'ستمائة', 700: 'سبعمائة', 800: 'ثمانمائة', 900: 'تسعمائة', 2000: 'ألفين ألفي ألفان ألفا', 2000000: 'مليونين مليوني مليونان مليونا', 0.5: 'نصف', 0.25: 'ربع'}.items():
     WORDS.update({name.translate(LETTERS): value for name in names.split()})
 
 
@@ -67,7 +67,7 @@ def numbers(text, parts=True):
 
 def spelled(text):
     """Replace number words with digits: خمسة وعشرين مليون becomes 25 مليون. Used on sources and questions only."""
-    out = []
+    out, before = [], None  # before: the number that the last word gave
     for word in text.split():
         core = re.sub(r'^\W+|\W+$', '', word).translate(LETTERS)
         joined = core.startswith('و') and core[1:] in WORDS
@@ -76,8 +76,12 @@ def spelled(text):
             out.append(word)
         elif joined and out and re.fullmatch(r'\d', out[-1]) and value >= 20:
             out[-1] = f'{float(out[-1]) + value:.10g}'
+        elif joined and value >= 1 and before and before > value and before % 10 ** len(f'{value:.10g}') == 0:  # ألفان وخمسمائة: 2500
+            out[-1] = value = f'{before + value:.10g}'
+            value = float(value)
         else:
             out.append(f'{value:.10g}')
+        before = value
     return ' '.join(out)
 
 

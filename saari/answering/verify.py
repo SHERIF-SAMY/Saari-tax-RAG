@@ -1,8 +1,8 @@
-"""Check an answer from the model, and do its arithmetic. 
+"""Check an answer from the model, and do its arithmetic.
 
 The model returns JSON: action, answer, calculations [{expression}], missing. In the answer, [2.3] points to sentence 3
 of source 2, and [2.0] to our own facts about its deadlines: the model never copies the law, the code fetches the sentence. {calc1} stands for the result of
-calculation 1: the model never writes a result. Any other number must come from the user or from a cited source.
+calculation 1, always an amount of money: the model never writes a result. Any other number must come from the user or from a cited source.
 Code can prove that a sentence exists and that a sum is right. It cannot prove that the sentence supports the answer:
 that is measured on the evaluation set.
 """
@@ -14,6 +14,16 @@ from saari.text import DIGITS, numbers, said, written
 
 ACTIONS = ('answer', 'partial', 'clarify', 'decline')
 OPERATIONS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+# A right number with the wrong unit, or none, still misleads: "a rate of 75,000", "within 60 of the sale".
+NUMBER = r'[\d٠-٩][\d٠-٩.,٫٬/-]*'
+LEAD = r'(?:\s+(?:هي|هو|قدرها|قدره|تبلغ|حوالي|تقريبا|لا تتجاوز|لا تزيد عن|لا تزيد على|لا تقل عن|of|about|approximately|up to))*[\s(*]+'
+RATE = rf'(?<!\w)(?:[وب]?(?:ال)?نسبة|[وب]?نسبته|[وب]?نسبتها|[وب]سعر|rate of)(?!\w){LEAD}'
+PERCENT = r'[\s)*]*(?:[%٪]|ب?ف[يى] (?:المائة|المئة|المية|الألف)|بال(?:مائة|مئة|مية|ألف)|per ?cent|per (?:thousand|mille))'
+MONEY = r'[\s)*]*(?:ال)?(?:جنيه|ج\.م|EGP|L\.?E|(?:Egyptian )?pounds?)'
+PERIOD = rf'(?<!\w)(?:خلال|within){LEAD}{NUMBER}(?=[\s)*]*(?:$|[.,،؛;:](?!\d)|(?:من|بعد|على|اعتبار\w*|of|from|after)(?!\w)))'
+
+
 class Rejected(Exception):
     pass
 
@@ -33,6 +43,30 @@ def calculate(expression):
         return value(ast.parse(percent, mode='eval').body)
     except (SyntaxError, ZeroDivisionError) as e:
         raise Rejected(f'the calculation does not work: {expression}') from e
+
+
+def check_units(text):
+    """text: the answer without its [2.3] marks, and with {calc1} still in place."""
+    for m in re.finditer(r'\{calc\d+\}', text):
+        if re.search(RATE + '$', text[:m.start()]) or not (re.match(MONEY, text[m.end():]) or re.search(r'(?:EGP|L\.?E\.?)[\s(*]*$', text[:m.start()])):
+            raise Rejected(f'{m[0]} may only stand for an amount of money, followed by جنيه or EGP. '
+                           'Write a rate, a period or a number that the source states directly in the text with its unit, such as 2.5% or 60 days')
+    for m in re.finditer(RATE + rf'({NUMBER})', text):
+        if not re.match(PERCENT, text[m.end():]) and not ('سعر' in m[0] and re.match(MONEY, text[m.end():])):
+            raise Rejected(f'the rate "{m[0].strip()}" has no unit: write it as in the source, for example 2.5% or 0.5 في الألف')
+    if m := re.search(PERIOD, text):
+        raise Rejected(f'the period "{m[0].strip()}" has no unit: write days, months or years after the number')
+
+
+def check_language(text):
+    """One language in one answer. Short names in the other language, such as the title of a form, are fine."""
+    if m := re.search(r'\w*[\u0370-\u052f\u3040-\u9fff\uac00-\ud7af]\w*', text):  # Greek, Cyrillic, East Asian
+        raise Rejected(f'"{m[0]}" has letters of another alphabet')
+    arabic, latin = len(re.findall('[\u0621-\u064a]', text)), len(re.findall('[A-Za-z]', text))
+    if latin > arabic and (m := re.search(NUMBER + r'[%٪)]*\s*(?:ألف |مليون |مليار )?(?:جنيه|يوم|أيام|شهر|أشهر|شهور|سنة|سنوات|مليون|مليار)', text)):
+        raise Rejected(f'"{m[0]}" is Arabic in an English answer: write EGP, days, months, million')
+    if arabic > latin and (m := re.search(r"(?:[A-Za-z']+[ ,]+){5,}", text)):
+        raise Rejected(f'"{m[0].strip()}" is English in an Arabic answer: write the whole answer in Arabic')
 
 
 def check(reply, sources, asked):
@@ -73,6 +107,11 @@ def check(reply, sources, asked):
     prose = re.sub(r'\[\d+\]|\{\w+\}|(?m:^\s*\d+[.)-]\s)', ' ', text)  # without marks, results and list numbers
     if unknown := sorted(n for n in written(prose) if n not in known):
         raise Rejected(f"numbers in the answer that are not from the user or a cited source: {', '.join(f'{n:.10g}' for n in unknown)}")
+    if m := re.search(r'\[(?!\d+\])[^\]]*\]', text):
+        raise Rejected(f'{m[0]} is not a mark: only [source.sentence] may stand in square brackets')
+    plain = re.sub(r'\s*\[\d+\]', '', text)
+    check_units(plain)
+    check_language(plain)
     for name, result in results.items():
         text = text.replace(f'{{{name}}}', f'{result:,.2f}'.rstrip('0').rstrip('.'))
     return {'action': action, 'answer': text, 'missing': reply.get('missing', ''),
