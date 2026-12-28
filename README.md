@@ -2,7 +2,7 @@
 
 Version-aware Arabic RAG for Egyptian tax law. The goal: answers that cite the exact article and say whether it is still in force.
 
-> **Status: work in progress.** The corpus is collected and measured. OCR, retrieval and the API are not built yet.
+> **Status: work in progress.** The facilitation packages are extracted, split into article-level chunks and versioned, with a 61-question evaluation set. Search and checked answers work on them from the terminal. The base laws, the API and the web interface are not done yet.
 
 *Saari* is the Arabic word for a law that is "in force".
 
@@ -31,14 +31,169 @@ python scripts/download.py data/raw
 python scripts/inventory.py data/raw
 ```
 
+## Architecture
+
+Solid boxes work today. Dashed boxes are planned.
+
+```mermaid
+flowchart TB
+    subgraph users ["Who uses it"]
+        direction LR
+        CLI["Terminal chat"]
+        API["FastAPI +<br/>web interface"]:::planned
+        ADMIN["Admin panel<br/>for new laws"]:::planned
+        CLI ~~~ API ~~~ ADMIN
+    end
+    subgraph saari ["saari package"]
+        direction LR
+        ANSWER["<b>answering</b><br/>LangGraph flow,<br/>checks"]
+        SEARCH["<b>retrieval</b><br/>embeddings,<br/>reranker"]
+        CORPUS["<b>corpus</b><br/>versions, links,<br/>deadlines"]
+        ANSWER -- "question, date" --> SEARCH -- "reads" --> CORPUS
+    end
+    LLM["Gemini<br/>via LangChain"]
+    FILES[("chunks, CSV<br/>tables, vectors")]
+    CHATS[("chats.db<br/>users, sessions,<br/>support tickets")]
+    EVAL["<b>evaluation</b><br/>61 questions"]
+    LF["Langfuse<br/>traces, ratings"]:::planned
+    users --> saari
+    saari -- "sources" --> LLM
+    LLM -- "proposed answer" --> saari
+    saari -- "loads" --> FILES
+    saari -- "history" --> CHATS
+    EVAL -- "measures" --> saari
+    saari -.-> LF
+    classDef planned stroke-dasharray: 5 5
+```
+
+Each part has one job, so it can change alone: another model is a setting, and a database would replace only `saari/corpus/store.py`.
+
+## The law graph
+
+[![Map of the laws: Law 6/2025 is selected, with the decision, instructions and guides that explain it](docs/law-map.png)](https://sherif-samy.github.io/Saari-tax-RAG/)
+
+**[Open the interactive map](https://sherif-samy.github.io/Saari-tax-RAG/)** (in Arabic): click a law to see what amends, extends, corrects or explains it, down to the article. Dashed boxes are base laws whose full text is not a source yet.
+
+This is the graph part of the RAG. Vector search finds articles that sound like the question, but it cannot know that another decision extended the deadline in one of them. So after the search, code follows the arrows one step from each result and adds what belongs to it, at most five more sources:
+
+1. what changes the answer: an extended deadline or an official correction
+2. the article of the law that a guide puts in simple words
+3. instructions, decisions and steps about the same article
+4. the other parts of the same service, such as its documents and its steps
+
+| Sources that reached the model, 53 questions | At least one | All of them |
+|---|---|---|
+| Vector search and reranker | 45 | 30 |
+| With the graph | 50 | 42 |
+
+These numbers are from the day the links were added, and the links were written by someone who knew the questions, so they are optimistic. It is a small typed graph in CSV files, not a full GraphRAG system: no model extracts the relations and there is no graph database. Each link in `links.csv` has a phrase from the source as evidence, and tests check it.
+
+## Pipeline: two paths
+
+The system runs as two separate paths that meet only in the stored files. The offline path writes them when a document is added, and nobody waits for it. The online path reads them while a user waits, so a slow OCR job can never slow an answer. Dashed boxes are planned: today the developer adds each document and takes the decisions of the admin by hand.
+
+```mermaid
+flowchart TB
+    subgraph A ["Path A: offline (a new law or amendment, nobody waits)"]
+        direction TB
+        subgraph A_1 [" "]
+            direction LR
+            A1["<b>A1 Admin uploads</b><br/>a law, amendment<br/>or decision"]:::planned --> A2["<b>A2 Read</b><br/>text layer, or OCR<br/>with several models"] --> A3["<b>A3 Chunk</b><br/>one article,<br/>one chunk"] --> A4["<b>A4 Relate</b><br/>which articles it<br/>amends or explains"]
+        end
+        subgraph A_2 [" "]
+            direction LR
+            A5{{"<b>A5 Checks</b><br/>words, dates,<br/>links"}} -- pass --> A6{{"<b>A6 Admin decides</b><br/>sees doubts, dates<br/>and links"}}:::planned
+            A5 -- fail --> AX["Stop and show<br/>the reason"]:::fail
+            A6 -- approve --> A7["<b>A7 Embed and<br/>publish</b><br/>as a new version"]
+            A6 -- edit --> A5
+            A6 -- reject --> AR["Nothing is<br/>published"]:::fail
+        end
+        A_1 --> A_2
+    end
+    subgraph S ["Shared stores: written by path A, read by path B"]
+        direction LR
+        S1[("Vectors<br/>of the chunks")]:::store
+        S2[("chunks.jsonl<br/>text and metadata")]:::store
+        S3[("windows.csv<br/>deadlines")]:::store
+        S4[("links.csv<br/>related sources")]:::store
+        S5["Same embedding<br/>model in A7, B4"]:::config
+        S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5
+    end
+    subgraph B ["Path B: online (the user is waiting)"]
+        direction TB
+        subgraph B_1 [" "]
+            direction LR
+            B1["<b>B1 Message</b><br/>user and<br/>session id"] --> B2["<b>B2 Hide</b><br/>ids, phones,<br/>emails"] --> B3{{"<b>B3 Intent gate</b><br/>small talk?"}} -- "tax question" --> B4["<b>B4 Query</b><br/>rewrite if needed,<br/>then embed"]
+            B3 -- "small talk" --> BS["Model replies,<br/>no search"]:::done
+        end
+        subgraph B_2 [" "]
+            direction LR
+            B5["<b>B5 Search</b><br/>top 20 chunks"] --> B6["<b>B6 Rerank</b><br/>keep the best 5"] --> B7["<b>B7 Add</b><br/>up to 5<br/>linked sources"] --> B8["<b>B8 Date</b><br/>deadlines open<br/>or closed"]
+        end
+        subgraph B_3 [" "]
+            direction LR
+            B9["<b>B9 Generate</b><br/>Gemini proposes<br/>an answer"] --> B10{{"<b>B10 Output check</b><br/>sources, numbers,<br/>units"}}
+            B10 -- "wrong once" --> B9
+            B10 -- pass --> B11["<b>B11 Answer</b><br/>exact quotes,<br/>calculated amounts"]:::done
+            B10 -- "wrong twice or<br/>model down" --> BF["<b>Fallback</b><br/>fixed reply, offer<br/>customer service"]:::fail
+            B11 -- save --> DB[("chats.db<br/>history, tickets")]:::store
+            BF -- save --> DB
+        end
+        B_1 --> B_2 --> B_3
+    end
+    A --> S --> B
+    classDef planned stroke-dasharray: 5 5
+    classDef store fill:#e1d5e7,stroke:#9673a6,color:#222
+    classDef config fill:#fff2cc,stroke:#d6b656,color:#222
+    classDef done fill:#d5e8d4,stroke:#82b366,color:#222
+    classDef fail fill:#f8cecc,stroke:#b85450,color:#222
+    style A fill:#f1f8ee,stroke:#82b366,color:#222
+    style S fill:#f6f1f9,stroke:#9673a6,color:#222
+    style B fill:#edf3fb,stroke:#6c8ebf,color:#222
+    classDef row fill:none,stroke:none
+    class A_1,A_2,B_1,B_2,B_3 row
+```
+
+**Path A.** The machine prepares and a person decides: one wrong date or article number would mislead every user, so nothing reaches the users before an approval. Today `windows.csv` and `links.csv` are written by hand, and tests check the dates and the evidence for each link.
+
+**Path B.** A reply is one of four kinds: a full answer, a partial answer, a question back to the user, or a refusal because the sources do not cover it.
+
+The model never copies the law and never writes the result of a calculation: it points to a sentence, and code fetches the text and does the arithmetic.
+
+Each user has sessions, and each session keeps its own history. When Saari declines or the model is down, the user can send the question to customer service, and the reply appears in the same session. National ids, mobile numbers and emails are hidden before a question is stored or sent to the model.
+
+## Code
+
+| Path | What it holds |
+|---|---|
+| `saari/config.py` | paths and settings (`.env`) |
+| `saari/corpus/` | chunks, legal versions and deadlines, links between sources |
+| `saari/retrieval/` | embeddings, reranker, BM25 baseline, the whole search |
+| `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
+| `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
+| `evaluation/` | questions, search measurement, model runs |
+| `tests/` | fast tests, no network |
+| `scripts/` | data work: download, OCR, conversion to Markdown, the law map |
+| `docs/` | the interactive map of the laws, built by `scripts/law_map.py` |
+
+```bash
+python -m saari.corpus.chunks          # path A: build and check the chunks
+python -m saari.retrieval.embeddings bge-m3   # path A: build their vectors
+python -m scripts.law_map             # path A: rebuild the map of the laws
+python -m saari                        # chat in the terminal (--sessions lists old chats)
+python -m saari.support                # questions sent to customer service
+python -m evaluation.measure_search    # measure the search
+python -m pytest                       # run the tests
+```
+
 ## Roadmap
 
 - [x] Collect and measure the corpus
 - [ ] OCR benchmark and text extraction
-- [ ] Article-level chunking with validity dates
-- [ ] Evaluation set
-- [ ] Hybrid retrieval with reranking
-- [ ] Cited answers that decline when unsure
+- [x] Article-level chunking with validity dates (facilitation packages)
+- [x] Evaluation set (first version)
+- [x] Retrieval with reranking and linked sources (hybrid search was measured and not kept)
+- [ ] Cited answers that decline when unsure (first version works, answers still being reviewed)
 - [ ] API, web interface and deployment
 - [ ] Monitoring
 

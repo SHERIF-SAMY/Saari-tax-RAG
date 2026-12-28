@@ -1,0 +1,96 @@
+source,relation,target,evidence
+instructions-17-2025#1,explains,law-5-2025#2,المادة (٢) من القانون رقم ٥
+instructions-17-2025#2,explains,law-5-2025#2,تسري أحكام المادة (٢)
+instructions-17-2025#3,explains,law-5-2025#3,المادة (٣) من القانون رقم ٥
+instructions-17-2025#4,explains,law-5-2025#4,المادة (٤) من القانون
+instructions-17-2025#5,explains,law-5-2025#4,نص المادة (٤)
+instructions-17-2025#6,explains,law-5-2025#4,أحكام المواد (٤ ، ٥ ، ٦ ، ٧)
+instructions-17-2025#6,explains,law-5-2025#5,أحكام المواد (٤ ، ٥ ، ٦ ، ٧)
+instructions-17-2025#6,explains,law-5-2025#6,أحكام المواد (٤ ، ٥ ، ٦ ، ٧)
+instructions-17-2025#6,explains,law-5-2025#7,أحكام المواد (٤ ، ٥ ، ٦ ، ٧)
+instructions-17-2025#7,explains,law-5-2025#4,نص المادتين (٤ ، ٥)
+instructions-17-2025#7,explains,law-5-2025#5,نص المادتين (٤ ، ٥)
+instructions-17-2025#8,explains,law-5-2025#7,حكم المادة (٧)
+instructions-17-2025#9,explains,law-5-2025#7,المادة (٧) من القانون رقم ٥
+instructions-17-2025#10,explains,law-5-2025#7,بالمادة (٧)
+instructions-17-2025#10,explains,law-7-2025#2,المادة (٤٥ مكرر)
+instructions-17-2025#11,explains,law-7-2025#2,المادة (٤٥ مكرر)
+instructions-25-2025#1,explains,law-5-2025#2,المادة (٢) من القانون رقم ٥
+instructions-25-2025#2,explains,law-5-2025#4,المادتين ( ٤ ، ٨ )
+instructions-25-2025#2,explains,law-5-2025#8,المادتين ( ٤ ، ٨ )
+instructions-25-2025#3,explains,law-5-2025#4,المادتين رقمي ( ٤ ، ٥ )
+instructions-25-2025#3,explains,law-5-2025#5,المادتين رقمي ( ٤ ، ٥ )
+instructions-25-2025#4,explains,law-5-2025#4,المادة ( ٤ بند ٢ )
+instructions-25-2025#5,explains,law-5-2025#4,تقديري مادة ٤ بند ٢ - حسابات مادة ٥
+instructions-25-2025#5,explains,law-5-2025#5,تقديري مادة ٤ بند ٢ - حسابات مادة ٥
+instructions-25-2025#6,explains,law-5-2025#5,حكم المادة (٥)
+instructions-25-2025#7,explains,law-5-2025#4,نصي المادتين رقمي (٤ ، ٥)
+instructions-25-2025#7,explains,law-5-2025#5,نصي المادتين رقمي (٤ ، ٥)
+instructions-25-2025#8,explains,law-5-2025#4,أيا كانت المرحلة المنظورة أمامها الحالة
+instructions-25-2025#8,explains,law-5-2025#5,أيا كانت المرحلة المنظورة أمامها الحالة
+instructions-25-2025#9,explains,law-5-2025#7,المادة (٧ الفقرة الثالثة)
+instructions-25-2025#10,explains,law-5-2025#7,المادة (٧ الفقرتين الأولي والثالثة)
+instructions-25-2025#11,explains,law-7-2025#2,المادة (٤٥ مكرر)
+instructions-25-2025#13,explains,law-6-2025#11,نص المادة (١١)
+decision-420-2025#1,explains,law-6-2025#5,تقديم طلب العدول عن الاستفادة
+decision-420-2025#2,explains,law-6-2025#12,تقديم الإقرار الضريبي السنوي
+decision-420-2025#3,explains,law-6-2025#13,أحكام المادة (١٣)
+decision-417-2025#6,explains,law-149-2026#4,تعليق أداء الضريبة
+law-149-2026#8,explains,law-149-2026#4,المادة ٢٨ مكررا
+law-151-2026#5,explains,law-151-2026#4,الأوراق المالية غير المقيدة
+law-150-2026#2,explains,law-6-2025#13,مع عدم الإخلال بأحكام القانون رقم ٦ لسنة ٢٠٢٥
+eta-decision-90-2025#1,steps,law-5-2025#6,تقدم طلبات إنهاء المنازعات وطلب المحاسبة
+eta-decision-90-2025#1,steps,law-5-2025#7,تقدم طلبات إنهاء المنازعات وطلب المحاسبة
+decision-450-2026#1,steps,law-152-2026#1,يُقدم طلب إنهاء المنازعات الضريبية
+decision-420-2025#1,steps,law-6-2025#1,لطلب الاستفادة من أحكامه
+guide-services#37,steps,law-6-2025#1,تقديم طلب المحاسبة الضريبية وفقا لنظام المحاسبة المبسط
+guide-services#31,steps,law-151-2026#3,سداد ضريبة التصرفات العقارية
+guide-services#32,steps,law-151-2026#3,وحدة التصرفات العقارية
+guide-services#29,steps,law-149-2026#4,مد مدة تعليق الضريبة على الآلات
+guide-package-1#1,based_on,law-5-2025#2,مش هتتحاسب عليه
+guide-package-1#2,based_on,law-5-2025#2,طلب للتسجيل بضريبة الدخل
+guide-package-1#3,based_on,law-5-2025#3,بداية من سنة ٢٠٢٠
+guide-package-1#5,based_on,law-5-2025#6,النموذج الخاص بتسوية المنازعات
+guide-package-1#6,based_on,law-5-2025#7,بالتصرف في عقار
+guide-package-1#4,based_on,law-5-2025#4,سواء كان الفحص تقديري أو كان الفحص على أساس دفاتر
+guide-package-1#4,based_on,law-5-2025#5,سواء كان الفحص تقديري أو كان الفحص على أساس دفاتر
+guide-package-1#8,based_on,law-6-2025#1,لا يتجاوز ٢٠ مليون جنيه
+guide-package-1#9,based_on,law-6-2025#1,في قانون جديد
+guide-package-1#10,based_on,law-6-2025#1,لا يتجاوز حجم أعمالها ٢٠ مليون جنيه
+guide-package-1#11,based_on,law-6-2025#1,كل الأنشطة المهنية
+guide-package-1#12,based_on,law-6-2025#7,توزيعات ارباح وأرباح رأسمالية
+guide-package-1#12,based_on,law-6-2025#8,توزيعات ارباح وأرباح رأسمالية
+guide-package-1#12,based_on,law-6-2025#9,توزيعات ارباح وأرباح رأسمالية
+guide-package-1#13,based_on,law-6-2025#3,تقدم الإقرارات الضريبية في مواعيدها
+guide-package-1#14,based_on,law-6-2025#2,أخر ربط ضريبي نهائي
+guide-package-1#15,based_on,law-6-2025#3,وإلتزمت بالفاتورة الإلكترونية
+guide-package-1#16,based_on,law-6-2025#7,غير مطالب بدفع ضريبة دمغة
+guide-package-1#16,based_on,law-6-2025#8,غير مطالب بدفع ضريبة دمغة
+guide-package-1#16,based_on,law-6-2025#9,غير مطالب بدفع ضريبة دمغة
+guide-package-1#17,based_on,law-6-2025#4,أنشطة الإستشارات المهنية
+guide-package-1#18,based_on,law-6-2025#5,قبل مرور خمس سنوات
+guide-package-1#19,based_on,law-6-2025#5,بعد الخمس سنين
+guide-package-1#20,based_on,law-6-2025#12,إقرار القيمة المضافة ربع سنوي
+guide-package-1#21,based_on,law-6-2025#12,التسوية السنوية
+guide-package-1#22,based_on,law-6-2025#10,سعر الضريبة
+guide-package-1#23,based_on,law-6-2025#10,في حدود ٢٠ %
+guide-package-1#24,based_on,law-6-2025#12,الفحص هيتم بعد مرور خمس سنوات
+guide-package-1#25,based_on,law-6-2025#13,دفاتر مبسطة
+guide-package-1#26,based_on,law-6-2025#11,نظام الخصم أو الدفعات المقدمة
+guide-package-1#27,based_on,law-7-2025#2,لن يتجاوز أصل الضريبة
+guide-package-1#28,based_on,law-7-2025#3,عدم تقديم الإقرارات الصفرية
+guide-package-1#29,based_on,law-7-2025#3,مستحقات ضريبية
+guide-package-1#30,based_on,law-7-2025#3,مقابل التصالح بعد التعديل
+guide-package-1#31,based_on,law-7-2025#4,"١٢,٥%"
+guide-services#34,based_on,law-6-2025#1,لا يتجاوز حجم أعمالها السنوي عشرين مليون جنيه
+guide-services#35,based_on,law-6-2025#1,الإعفاء من رسم تنمية الموارد المالية
+guide-services#35,based_on,law-6-2025#7,الإعفاء من رسم تنمية الموارد المالية
+guide-services#35,based_on,law-6-2025#8,الإعفاء من رسم تنمية الموارد المالية
+guide-services#35,based_on,law-6-2025#9,الإعفاء من رسم تنمية الموارد المالية
+guide-services#35,based_on,law-6-2025#11,الإعفاء من رسم تنمية الموارد المالية
+guide-services#36,based_on,law-6-2025#12,نموذج مستقل للإقرار
+guide-services#38,based_on,law-6-2025#2,كيفية تحديد حجم الأعمال
+guide-services#39,based_on,law-6-2025#3,شروط الاستفادة من الحوافز والتيسيرات
+guide-services#39,based_on,law-6-2025#4,شروط الاستفادة من الحوافز والتيسيرات
+guide-services#39,based_on,law-6-2025#10,شروط الاستفادة من الحوافز والتيسيرات
+guide-services#40,based_on,law-6-2025#10,ولمرة واحدة

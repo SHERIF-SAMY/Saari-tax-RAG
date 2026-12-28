@@ -26,3 +26,16 @@ data/ocr_runs/
 # Raw OCR text, before checking
 data/ocr/
 data/md/
+
+# Review sheet built by evaluation/check_questions.py
+eval/review.md
+
+# Built by saari/corpus/chunks.py
+data/chunks.jsonl
+
+# Built by saari/retrieval/embeddings.py
+data/vectors/
+.pytest_cache/
+
+# Chats of the users
+data/chats.db*

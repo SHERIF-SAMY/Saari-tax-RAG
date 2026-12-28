@@ -1,0 +1,66 @@
+method,group,questions,first,all,top20,MRR
+BM25: words as written,all questions,53,21,14,27,0.27
+BM25: words as written,formal Arabic,22,18,13,20,0.59
+BM25: words as written,everyday Arabic,12,1,0,4,0.06
+BM25: words as written,English,10,0,0,0,0.0
+BM25: words as written,follow-up,9,2,1,3,0.08
+BM25: one spelling,all questions,53,22,16,33,0.34
+BM25: one spelling,formal Arabic,22,18,14,22,0.71
+BM25: one spelling,everyday Arabic,12,1,0,5,0.06
+BM25: one spelling,English,10,1,1,3,0.12
+BM25: one spelling,follow-up,9,2,1,3,0.09
+BM25: light stemming,all questions,53,26,21,38,0.44
+BM25: light stemming,formal Arabic,22,20,16,22,0.83
+BM25: light stemming,everyday Arabic,12,2,2,8,0.23
+BM25: light stemming,English,10,1,1,3,0.12
+BM25: light stemming,follow-up,9,3,2,5,0.14
+BM25: context line,all questions,53,25,20,38,0.41
+BM25: context line,formal Arabic,22,19,16,22,0.76
+BM25: context line,everyday Arabic,12,3,2,8,0.22
+BM25: context line,English,10,1,1,3,0.12
+BM25: context line,follow-up,9,2,1,5,0.14
+BM25: turn before,all questions,53,27,22,40,0.46
+BM25: turn before,formal Arabic,22,20,16,22,0.83
+BM25: turn before,everyday Arabic,12,2,2,8,0.23
+BM25: turn before,English,10,1,1,3,0.12
+BM25: turn before,follow-up,9,4,3,7,0.26
+e5-small: text,all questions,53,25,18,38,0.38
+e5-small: text,formal Arabic,22,19,15,22,0.71
+e5-small: text,everyday Arabic,12,1,0,4,0.05
+e5-small: text,English,10,4,3,8,0.24
+e5-small: text,follow-up,9,1,0,4,0.14
+e5-small: context line,all questions,53,28,22,40,0.45
+e5-small: context line,formal Arabic,22,21,15,21,0.79
+e5-small: context line,everyday Arabic,12,2,2,6,0.21
+e5-small: context line,English,10,3,3,8,0.15
+e5-small: context line,follow-up,9,2,2,5,0.25
+e5-small: hybrid,all questions,53,27,23,43,0.48
+e5-small: hybrid,formal Arabic,22,19,15,22,0.8
+e5-small: hybrid,everyday Arabic,12,3,3,6,0.23
+e5-small: hybrid,English,10,3,3,8,0.22
+e5-small: hybrid,follow-up,9,2,2,7,0.28
+bge-m3: context line,all questions,53,39,31,50,0.67
+bge-m3: context line,formal Arabic,22,19,16,22,0.88
+bge-m3: context line,everyday Arabic,12,7,4,10,0.46
+bge-m3: context line,English,10,8,8,10,0.71
+bge-m3: context line,follow-up,9,5,3,8,0.37
+bge-m3: hybrid,all questions,53,40,31,48,0.59
+bge-m3: hybrid,formal Arabic,22,22,18,22,0.82
+bge-m3: hybrid,everyday Arabic,12,5,2,9,0.29
+bge-m3: hybrid,English,10,9,8,9,0.67
+bge-m3: hybrid,follow-up,9,4,3,8,0.37
+bge-m3 + mminilm,all questions,53,45,30,50,0.66
+bge-m3 + mminilm,formal Arabic,22,21,15,22,0.87
+bge-m3 + mminilm,everyday Arabic,12,8,3,10,0.41
+bge-m3 + mminilm,English,10,10,9,10,0.73
+bge-m3 + mminilm,follow-up,9,6,3,8,0.4
+hybrid + mminilm,all questions,53,41,30,48,0.6
+hybrid + mminilm,formal Arabic,22,20,15,22,0.83
+hybrid + mminilm,everyday Arabic,12,6,2,9,0.3
+hybrid + mminilm,English,10,8,8,9,0.62
+hybrid + mminilm,follow-up,9,7,5,8,0.43
+bge-m3 + mminilm + links,all questions,53,50,42,,
+bge-m3 + mminilm + links,formal Arabic,22,22,22,,
+bge-m3 + mminilm + links,everyday Arabic,12,11,6,,
+bge-m3 + mminilm + links,English,10,10,10,,
+bge-m3 + mminilm + links,follow-up,9,7,4,,
