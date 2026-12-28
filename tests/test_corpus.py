@@ -1,5 +1,6 @@
 """The built corpus: links, deadlines and official corrections. Needs data/chunks.jsonl, which is not in the repository."""
 import copy
+import json
 from datetime import date
 
 import pytest
@@ -57,3 +58,17 @@ def test_wrong_link_is_caught(corpus, field, value):
     next(l for l in changed if l['source'] == 'instructions-17-2025#8')[field] = value
     with pytest.raises(AssertionError):
         links.check(changed, corpus)
+
+
+def test_one_part_of_a_service_brings_the_others(corpus):
+    """The steps of a registration are of little use without its documents, which are in another chunk."""
+    found = dict((unit, kind) for kind, unit in links.Links(corpus).related('guide-services#2', '2026-12-28'))
+    assert found['guide-services#1'] == found['guide-services#3'] == 3 and 'guide-services#4' not in found
+
+
+def test_published_map_is_current():
+    """A new link or document must also reach docs/index.html: run python -m scripts.law_map."""
+    from saari.config import ROOT
+    from scripts.law_map import build
+    page = (ROOT / 'docs/index.html').read_text(encoding='utf-8')
+    assert json.dumps(build(), ensure_ascii=False).replace('</', '<\\/') in page

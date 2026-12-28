@@ -68,6 +68,26 @@ flowchart TB
 
 Each part has one job, so it can change alone: another model is a setting, and a database would replace only `saari/corpus/store.py`.
 
+## The law graph
+
+[![Map of the laws: Law 6/2025 is selected, with the decision, instructions and guides that explain it](docs/law-map.png)](https://sherif-samy.github.io/Saari-tax-RAG/)
+
+**[Open the interactive map](https://sherif-samy.github.io/Saari-tax-RAG/)** (in Arabic): click a law to see what amends, extends, corrects or explains it, down to the article. Dashed boxes are base laws whose full text is not a source yet.
+
+This is the graph part of the RAG. Vector search finds articles that sound like the question, but it cannot know that another decision extended the deadline in one of them. So after the search, code follows the arrows one step from each result and adds what belongs to it, at most five more sources:
+
+1. what changes the answer: an extended deadline or an official correction
+2. the article of the law that a guide puts in simple words
+3. instructions, decisions and steps about the same article
+4. the other parts of the same service, such as its documents and its steps
+
+| Sources that reached the model, 53 questions | At least one | All of them |
+|---|---|---|
+| Vector search and reranker | 45 | 30 |
+| With the graph | 50 | 42 |
+
+These numbers are from the day the links were added, and the links were written by someone who knew the questions, so they are optimistic. It is a small typed graph in CSV files, not a full GraphRAG system: no model extracts the relations and there is no graph database. Each link in `links.csv` has a phrase from the source as evidence, and tests check it.
+
 ## Pipeline: two paths
 
 The system runs as two separate paths that meet only in the stored files. The offline path writes them when a document is added, and nobody waits for it. The online path reads them while a user waits, so a slow OCR job can never slow an answer. Dashed boxes are planned: today the developer adds each document and takes the decisions of the admin by hand.
@@ -153,11 +173,13 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
-| `scripts/` | one-time data work: download, OCR, conversion to Markdown |
+| `scripts/` | data work: download, OCR, conversion to Markdown, the law map |
+| `docs/` | the interactive map of the laws, built by `scripts/law_map.py` |
 
 ```bash
 python -m saari.corpus.chunks          # path A: build and check the chunks
 python -m saari.retrieval.embeddings bge-m3   # path A: build their vectors
+python -m scripts.law_map             # path A: rebuild the map of the laws
 python -m saari                        # chat in the terminal (--sessions lists old chats)
 python -m saari.support                # questions sent to customer service
 python -m evaluation.measure_search    # measure the search
