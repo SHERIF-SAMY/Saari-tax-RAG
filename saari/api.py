@@ -1,0 +1,241 @@
+"""The web API. Usage: python -m saari.api          then open http://127.0.0.1:8000/docs
+
+It only checks who is asking, how often, and the form of the input. The work is in service.py, as in the terminal.
+The endpoints are plain functions: FastAPI runs them in threads, so a slow answer does not stop the others.
+"""
+import threading
+import time
+from collections import deque
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from typing import Annotated, Literal
+
+from fastapi import Depends, FastAPI, HTTPException, Path, Request
+from fastapi.responses import JSONResponse
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from pydantic import AfterValidator, BaseModel, Field
+
+from saari import tracing
+from saari.chats import NotFound
+from saari.config import settings
+from saari.users import NameTaken, Users
+
+# SQLite forgets the time zone, PostgreSQL does not. All times are saved in UTC, so say it: a browser would read them as local time.
+Time = Annotated[datetime, AfterValidator(lambda t: t if t.tzinfo else t.replace(tzinfo=timezone.utc))]
+Id = Annotated[int, Path(ge=1, lt=2 ** 63)]
+
+
+def no_zero(text):
+    if '\x00' in text:
+        raise ValueError('a zero character is not text')  # PostgreSQL cannot store it
+    return text
+
+
+def short_enough(password):
+    if len(password.encode()) > 72:
+        raise ValueError('the password is longer than 72 bytes')  # bcrypt reads no more
+    return password
+
+
+class Account(BaseModel):
+    name: str = Field(pattern=r'^[\w.-]{3,40}$')
+    password: Annotated[str, Field(min_length=8), AfterValidator(no_zero), AfterValidator(short_enough)]
+
+
+class Token(BaseModel):
+    token: str
+
+
+class Me(BaseModel):
+    id: str
+    name: str
+    role: str
+
+
+class Session(BaseModel):
+    id: str
+    title: str
+    created_at: Time
+
+
+class Question(BaseModel):
+    question: Annotated[str, Field(min_length=1, max_length=2000, pattern=r'\S'), AfterValidator(no_zero)]
+
+
+class Citation(BaseModel):
+    n: int
+    cite: str
+    pages: list[int]
+    quotes: list[str]
+
+
+class Answer(BaseModel):
+    message: int
+    action: Literal['answer', 'partial', 'clarify', 'decline', 'small_talk', 'unavailable']
+    answer: str
+    missing: str
+    citations: list[Citation]
+    offer_support: bool
+
+
+class Message(BaseModel):
+    id: int
+    question: str
+    action: str
+    answer: str
+    citations: list[Citation]
+    created_at: Time
+    handoff: int | None
+    support_answer: str | None
+
+
+class Ticket(BaseModel):
+    id: int
+    question: str
+    action: str
+    created_at: Time
+
+
+class SupportAnswer(BaseModel):
+    answer: Annotated[str, Field(min_length=1, max_length=4000, pattern=r'\S'), AfterValidator(no_zero)]
+
+
+class Limit:
+    """At most `count` calls of one key in `seconds`. It lives in the memory of one server; several servers would need a shared one."""
+
+    def __init__(self, count, seconds):
+        self.count, self.seconds, self.calls, self.lock = count, seconds, {}, threading.Lock()
+
+    def __call__(self, key):
+        with self.lock:
+            now = time.monotonic()
+            for k in [k for k, calls in self.calls.items() if calls[-1] <= now - self.seconds]:
+                del self.calls[k]
+            calls = self.calls.setdefault(key, deque())
+            while calls and calls[0] <= now - self.seconds:
+                calls.popleft()
+            if len(calls) >= self.count:
+                raise HTTPException(429, 'too many requests', {'Retry-After': str(int(calls[0] + self.seconds - now) + 1)})
+            calls.append(now)
+
+
+def create_app(assistant=None):
+    """assistant: a service.Assistant. Without one, the real one is loaded before the first request is accepted."""
+    @asynccontextmanager
+    async def lifespan(app):
+        app.state.assistant = assistant or load()
+        app.state.users = Users(app.state.assistant.chats.engine)
+        yield
+        tracing.stop()
+
+    app = FastAPI(title='Saari', version='0.1.0', description='Cited answers about Egyptian tax law. Not legal or tax advice.', lifespan=lifespan)
+    bearer = HTTPBearer(auto_error=False)
+    entries, new_accounts = Limit(settings.logins_per_quarter, 900), Limit(settings.accounts_per_hour, 3600)
+    minute, day = Limit(settings.questions_per_minute, 60), Limit(settings.questions_per_day, 86400)
+
+    def chats(request: Request):
+        return request.app.state.assistant.chats
+
+    def users(request: Request):
+        return request.app.state.users
+
+    def token(sent: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
+        return sent.credentials if sent else ''
+
+    def who(token: Annotated[str, Depends(token)], users: Annotated[Users, Depends(users)]):
+        user = users.of(token)
+        if not user:
+            raise HTTPException(401, 'log in first', {'WWW-Authenticate': 'Bearer'})
+        return user
+
+    def staff(user: Annotated[dict, Depends(who)]):
+        if user['role'] not in ('support', 'admin'):
+            raise HTTPException(403, 'for customer service only')
+        return user
+
+    User, Staff, Chats_, Users_ = (Annotated[t, Depends(f)] for t, f in ((dict, who), (dict, staff), (object, chats), (Users, users)))
+
+    @app.exception_handler(NotFound)
+    def not_found(request, error):
+        return JSONResponse({'detail': 'not found'}, 404)
+
+    @app.get('/health')
+    def health():
+        return {'status': 'ok'}
+
+    @app.post('/auth/register', status_code=201)
+    def register(account: Account, request: Request, users: Users_) -> Token:
+        new_accounts(request.client.host)
+        try:
+            users.register(account.name, account.password)
+        except NameTaken:
+            raise HTTPException(409, 'this name is taken') from None
+        return Token(token=users.login(account.name, account.password))
+
+    @app.post('/auth/login')
+    def login(account: Account, request: Request, users: Users_) -> Token:
+        entries(request.client.host)
+        found = users.login(account.name, account.password)
+        if not found:
+            raise HTTPException(401, 'wrong name or password')
+        return Token(token=found)
+
+    @app.post('/auth/logout', status_code=204)
+    def logout(user: User, token: Annotated[str, Depends(token)], users: Users_):
+        users.logout(token)
+
+    @app.get('/me')
+    def me(user: User) -> Me:
+        return user
+
+    @app.post('/sessions', status_code=201)
+    def start(user: User, chats: Chats_) -> dict[Literal['id'], str]:
+        return {'id': chats.start(user['id'])}
+
+    @app.get('/sessions')
+    def sessions(user: User, chats: Chats_) -> list[Session]:
+        return chats.sessions(user['id'])
+
+    @app.get('/sessions/{session}')
+    def messages(session: str, user: User, chats: Chats_) -> list[Message]:
+        return chats.messages(user['id'], session)
+
+    @app.delete('/sessions/{session}', status_code=204)
+    def delete(session: str, user: User, chats: Chats_):
+        chats.delete(user['id'], session)
+
+    @app.post('/sessions/{session}/messages')
+    def ask(session: str, body: Question, user: User, request: Request) -> Answer:
+        minute(user['id'])
+        day(user['id'])
+        return request.app.state.assistant.reply(user['id'], session, body.question)
+
+    @app.post('/messages/{message}/handoff')
+    def hand_off(message: Id, user: User, chats: Chats_) -> dict[Literal['ticket'], int]:
+        """Call it only after the user agrees: a person will read the question."""
+        return {'ticket': chats.hand_off(user['id'], message)}
+
+    @app.get('/support/tickets')
+    def tickets(user: Staff, chats: Chats_) -> list[Ticket]:
+        return chats.open_handoffs()
+
+    @app.post('/support/tickets/{ticket}/answer', status_code=204)
+    def answer_ticket(ticket: Id, body: SupportAnswer, user: Staff, chats: Chats_):
+        chats.answer_handoff(ticket, body.answer)
+
+    return app
+
+
+def load():
+    """Read the corpus and both models now, so that the first user does not wait for them."""
+    from datetime import date
+
+    from saari.retrieval.search import search
+    from saari.service import Assistant
+    search(['ضريبة'], date.today().isoformat())
+    return Assistant()
+
+
+if __name__ == '__main__':
+    import uvicorn
+    uvicorn.run(create_app(), host=settings.host, port=settings.port)
