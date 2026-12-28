@@ -59,6 +59,15 @@ def test_one_part_of_a_service_brings_the_others(corpus):
     assert found['guide-services#1'] == found['guide-services#3'] == 3 and 'guide-services#4' not in found
 
 
+def test_a_missed_deadline_brings_the_way_that_is_still_open(corpus):
+    graph = links.Links(corpus, rows('windows.csv'), rows('links.csv'))
+    offered = lambda unit, as_of: [a['unit'] for w in status(graph.first[unit], as_of, graph.windows)['windows'] for a in graph.alternatives(w, as_of)]
+    assert offered('law-5-2025#5', '2026-12-28') == ['law-152-2026#1']
+    assert not offered('law-5-2025#5', '2025-06-01') and not offered('law-5-2025#5', '2027-01-15')  # still open itself; closed too
+    assert not offered('law-5-2025#2', '2026-12-28'), 'registration has no alternative in the sources'
+    assert ('law-152-2026#1' in dict((u, k) for k, u in graph.related('law-5-2025#5', '2026-12-28')))
+
+
 def test_published_map_is_current():
     """A new link or document must also reach docs/index.html: run python -m scripts.law_map."""
     from saari.config import ROOT

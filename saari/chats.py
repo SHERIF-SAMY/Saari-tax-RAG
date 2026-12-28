@@ -20,7 +20,7 @@ messages = Table('messages', tables, Column('id', Integer, primary_key=True),
                  Column('citations', JSON, nullable=False), Column('created_at', DateTime(timezone=True), nullable=False))
 handoffs = Table('handoffs', tables, Column('id', Integer, primary_key=True),
                  Column('message_id', ForeignKey('messages.id'), nullable=False, unique=True), Column('answer', Text),
-                 Column('created_at', DateTime(timezone=True), nullable=False), Column('answered_at', DateTime(timezone=True)))
+                 Column('created_at', DateTime(timezone=True), nullable=False), Column('answered_at', DateTime(timezone=True)), Column('summary', Text))
 
 # A follow-up depends on real questions only, not on greetings or on a question that got no answer because the model was down.
 NOT_CONTEXT = ('small_talk', 'unavailable')
@@ -61,7 +61,7 @@ class Chats:
         """The whole session, oldest first, with the reply of customer service when there is one."""
         with self.engine.connect() as db:
             self._own(db, user, session)
-            found = select(messages, handoffs.c.id.label('handoff'), handoffs.c.answer.label('support_answer')) \
+            found = select(messages, handoffs.c.id.label('handoff'), handoffs.c.answer.label('support_answer'), handoffs.c.summary) \
                 .outerjoin(handoffs).where(messages.c.session_id == session).order_by(messages.c.id)
             return [dict(r._mapping) for r in db.execute(found)]
 
@@ -88,7 +88,15 @@ class Chats:
             db.execute(delete(messages).where(messages.c.session_id == session))
             db.execute(delete(sessions).where(sessions.c.id == session))
 
-    def hand_off(self, user, message):
+    def until(self, user, message):
+        """The session up to this message, as messages() gives it."""
+        with self.engine.connect() as db:
+            session = db.scalar(select(messages.c.session_id).where(messages.c.id == message))
+        if not session:
+            raise NotFound(message)
+        return [m for m in self.messages(user, session) if m['id'] <= message]
+
+    def hand_off(self, user, message, summary=None):
         """Send one message to customer service. Asking twice gives the same ticket."""
         with self.engine.begin() as db:
             row = db.execute(select(messages.c.session_id).where(messages.c.id == message)).first()
@@ -97,14 +105,14 @@ class Chats:
             self._own(db, user, row[0])
             try:
                 with db.begin_nested():
-                    return db.execute(insert(handoffs).values(message_id=message, created_at=now())).inserted_primary_key[0]
+                    return db.execute(insert(handoffs).values(message_id=message, summary=summary, created_at=now())).inserted_primary_key[0]
             except IntegrityError:  # already sent, maybe a moment ago by a double click
                 return db.scalar(select(handoffs.c.id).where(handoffs.c.message_id == message))
 
     # For customer service only: these two see the questions of all users, so an API must check the role first.
     def open_handoffs(self):
         with self.engine.connect() as db:
-            found = select(handoffs.c.id, messages.c.question, messages.c.action, messages.c.session_id, handoffs.c.created_at) \
+            found = select(handoffs.c.id, messages.c.question, messages.c.action, messages.c.session_id, handoffs.c.summary, handoffs.c.created_at) \
                 .join(messages, handoffs.c.message_id == messages.c.id).where(handoffs.c.answer.is_(None)).order_by(handoffs.c.id)
             return [dict(r._mapping) for r in db.execute(found)]
 

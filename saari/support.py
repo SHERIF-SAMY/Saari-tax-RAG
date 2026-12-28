@@ -10,4 +10,4 @@ if __name__ == '__main__':
     if len(sys.argv) > 2:
         chats.answer_handoff(int(sys.argv[1]), ' '.join(sys.argv[2:]))
     for h in chats.open_handoffs():
-        print(f"{h['id']}  {h['created_at']:%Y-%m-%d %H:%M}  ({h['action']})  {h['question']}")
+        print(f"{h['id']}  {h['created_at']:%Y-%m-%d %H:%M}  ({h['action']})  {h['question']}\n    {h['summary'] or ''}")

@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f6e6e0);--soft:light-dark(#5f4a44,#c9aea5);--card:light-dark(#fff8f5,#2b211d);--line:light-dark(#dcb5aa,#57433b);
---amends:light-dark(#990f3d,#ff7ba3);--extends:light-dark(#a34700,#ffa35c);--corrects:light-dark(#6b2fa0,#c79bf2);--explains:light-dark(#0d7680,#4fc7d1);--steps:light-dark(#1f56a8,#8db8ff);--based_on:light-dark(#75645c,#b3a096)}
+--amends:light-dark(#990f3d,#ff7ba3);--extends:light-dark(#a34700,#ffa35c);--corrects:light-dark(#6b2fa0,#c79bf2);--explains:light-dark(#0d7680,#4fc7d1);--steps:light-dark(#1f56a8,#8db8ff);--based_on:light-dark(#75645c,#b3a096);--alternative:light-dark(#4f6b00,#b6d34f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
@@ -51,7 +51,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 <p class="note">الإطار المتقطع: قانون أساسي نصه لسه مش ضمن مصادر ساري، فالظاهر هو تعديلاته بس. الخط الأتخن معناه روابط أكتر. الخريطة فيها العلاقات المسجلة في المشروع، مش كل علاقة ممكنة بين القوانين. مشروع مستقل، مش تابع لمصلحة الضرائب، ومش استشارة قانونية.</p>
 </main><script>{
 const D=/*DATA*/;
-const R={amends:['يعدّل','بيعدّله'],extends:['يمد أو يجدد','بيمده أو يجدده'],corrects:['يصحح','بيصححه'],explains:['يشرح أو ينفذ','بيشرحه أو ينفذه'],steps:['خطوات ونماذج','خطواته ونماذجه'],based_on:['تبسيط مبني عليه','بيبسّطه للناس']};
+const R={amends:['يعدّل','بيعدّله'],extends:['يمد أو يجدد','بيمده أو يجدده'],corrects:['يصحح','بيصححه'],explains:['يشرح أو ينفذ','بيشرحه أو ينفذه'],steps:['خطوات ونماذج','خطواته ونماذجه'],based_on:['تبسيط مبني عليه','بيبسّطه للناس'],alternative:['له بديل لسه مفتوح','بديل للي فاته ميعاد']};
 const C=[['القانون الأساسي','بيتعدّل'],['القوانين الجديدة','أعلى مرتبة'],['قرارات وزير المالية','ومعاها الاستدراك'],['مصلحة الضرائب','قرار وتعليمات'],['الأدلة والنماذج','أقل مرتبة']];
 const dmy=s=>s.split('-').reverse().map(Number).join('/');
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),by=Object.fromEntries(D.nodes.map(n=>[n.id,n])),on=new Set(Object.keys(R));

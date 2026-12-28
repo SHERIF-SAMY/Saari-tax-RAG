@@ -161,6 +161,18 @@ flowchart TB
 
 The model never copies the law and never writes the result of a calculation: it points to a sentence, and code fetches the text and does the arithmetic.
 
+What comes with an answer, and who makes it:
+
+| Part | Made by |
+|---|---|
+| Answer in simple formal Arabic, or English for an English question. Egyptian Arabic is a choice of the user | model, then checked |
+| The quoted sentences, and for each source the date since when it is in force. When the source does not say, neither does Saari | code |
+| Deadlines of the cited sources, open or closed on the day of the question, and another way that is still open when there is one | code |
+| Notice that this is guidance and not a binding opinion of the tax authority | code |
+| Three next questions. One with a number that is in no source is dropped | model, then filtered |
+
+When the user asks for a person, the employee gets the question and a short summary of the chat, and the user sees the same summary. If the model is down, or the summary has a number that nobody mentioned, the questions are listed instead.
+
 Each user has sessions, and each session keeps its own history. When Saari declines or the model is down, the user can send the question to customer service, and the reply appears in the same session. National ids, mobile numbers and emails are hidden before a question is stored or sent to the model.
 
 ## Code

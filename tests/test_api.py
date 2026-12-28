@@ -1,9 +1,11 @@
 """The API without models or network: the graph is a stand-in that repeats what it was given."""
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.runnables import RunnableLambda
 from sqlalchemy import update
 
 from saari import tracing
+from saari.answering.prompts import NOTICE
 from saari.api import create_app
 from saari.chats import Chats
 from saari.config import settings
@@ -11,7 +13,8 @@ from saari.service import Assistant
 from saari.text import now
 from saari.users import Users, tokens, users
 
-SOURCE = {'n': 1, 'cite': 'قانون 6/2025، مادة 1', 'pages': [2], 'quotes': ['نص'], 'unit': 'law-6-2025#1'}
+SOURCE = {'n': 1, 'cite': 'قانون 6/2025، مادة 1', 'pages': [2], 'quotes': ['نص'], 'unit': 'law-6-2025#1',
+          'effective': '2025-03-01', 'issued': '2025-02-12', 'deadlines': []}
 
 
 class Graph:
@@ -21,13 +24,14 @@ class Graph:
     def invoke(self, state, config=None):
         self.seen.append(state)
         action = 'decline' if 'مرتب' in state['question'] else 'answer'
-        return {'result': {'action': action, 'answer': 'رد', 'missing': '', 'calculations': [{'secret': 1}], 'citations': [SOURCE]}}
+        return {'result': {'action': action, 'answer': 'رد', 'missing': '', 'calculations': [{'secret': 1}], 'citations': [SOURCE],
+                           'suggestions': ['متى؟'] if action == 'answer' else []}}
 
 
 @pytest.fixture
 def api(engine, monkeypatch):
     monkeypatch.setattr(settings, 'accounts_per_hour', 6)
-    assistant = Assistant(Chats(engine), Graph())
+    assistant = Assistant(Chats(engine), Graph(), RunnableLambda(lambda prompt: None))
     with TestClient(create_app(assistant)) as client:
         client.engine, client.graph = engine, assistant.graph
         yield client
@@ -87,7 +91,7 @@ def test_a_question_is_answered_saved_and_remembered(api):
     me = join(api, 'mona')
     session, reply = ask(api, me, 'رقمي 01012345678 وعندي محل')
     assert reply.json() == {'message': 1, 'action': 'answer', 'answer': 'رد', 'missing': '', 'offer_support': False,
-                            'citations': [{k: SOURCE[k] for k in ('n', 'cite', 'pages', 'quotes')}]}
+                            'suggestions': ['متى؟'], 'notice': NOTICE['ar'], 'citations': [{k: v for k, v in SOURCE.items() if k != 'unit'}]}
     ask(api, me, 'طب إمتى؟', session)
     assert api.graph.seen[1]['history'] == [{'question': 'رقمي [***] وعندي محل', 'answer': 'رد'}]
     saved = api.get(f'/sessions/{session}', headers=me).json()
@@ -108,15 +112,17 @@ def test_another_user_finds_nothing(api):
     assert [r.status_code for r in replies] == [404] * 5 and len({r.text for r in replies}) == 1 and len(api.graph.seen) == 1
 
 
-def test_only_customer_service_sees_tickets(api):
+def test_only_customer_service_sees_tickets(api, monkeypatch):
     mona, desk = join(api, 'mona'), join(api, 'desk')
     session, reply = ask(api, mona, 'ضريبة مرتبي؟')
     assert reply.json()['offer_support']
-    ticket = api.post('/messages/1/handoff', headers=mona).json()['ticket']
+    monkeypatch.setattr('saari.service.summarize', lambda model, turns: 'ملخص')
+    sent = api.post('/messages/1/handoff', headers=mona).json()
+    ticket = sent['ticket']
     answer = lambda who: api.post(f'/support/tickets/{ticket}/answer', json={'answer': 'رد الموظف'}, headers=who).status_code
     assert api.get('/support/tickets', headers=desk).status_code == 403 and answer(mona) == 403
     assert Users(api.engine).set_role('Desk', 'support')  # the same token works at once
-    assert [t['question'] for t in api.get('/support/tickets', headers=desk).json()] == ['ضريبة مرتبي؟']
+    assert [(t['question'], t['summary']) for t in api.get('/support/tickets', headers=desk).json()] == [('ضريبة مرتبي؟', sent['summary'])]
     assert answer(desk) == 204 and answer(desk) == 404
     assert api.get(f'/sessions/{session}', headers=mona).json()[0]['support_answer'] == 'رد الموظف'
 
