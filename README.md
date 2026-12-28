@@ -41,7 +41,7 @@ flowchart TB
         direction LR
         CLI["Terminal chat"]
         API["FastAPI<br/>login, limits"]
-        WEB["Web interface"]:::planned
+        WEB["Web interface<br/>Next.js"]
         ADMIN["Admin panel<br/>for new laws"]:::planned
         CLI ~~~ API ~~~ WEB ~~~ ADMIN
     end
@@ -186,6 +186,7 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
 | `saari/api.py`, `saari/users.py` | web API, accounts and roles |
+| `web/` | the site: landing page, sign in, chat (Next.js) |
 | `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
@@ -228,6 +229,19 @@ A login returns a random token, sent as `Authorization: Bearer ...`. The databas
 
 Traces start when `.env` has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. They hold the questions and answers, with ids, phones and emails hidden but not names, so tell the users before turning them on. The limits on requests are in `saari/config.py` and live in the memory of one server.
 
+### Web interface
+
+The site in `web/` needs Node 20.9 or later and a running API:
+
+```bash
+cd web
+npm install
+cp .env.example .env.local     # the address of the API
+npm run dev                    # http://localhost:3002
+```
+
+The browser talks only to Next.js, and Next.js talks to the API. The login token stays in an `httpOnly` cookie, so no script in the page can read it. A question written before signing in waits in the browser tab, not in the address, because it can hold private details. `npm test`, `npm run lint` and `npm run typecheck` check the code.
+
 ## Roadmap
 
 - [x] Collect and measure the corpus
@@ -237,7 +251,9 @@ Traces start when `.env` has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `L
 - [x] Retrieval with reranking and linked sources (hybrid search was measured and not kept)
 - [ ] Cited answers that decline when unsure (first version works, answers still being reviewed)
 - [x] API with login, roles, limits and optional Langfuse traces
-- [ ] Web interface and deployment
+- [x] Web interface: landing page, sign in, chat
+- [ ] Web interface: tax profile, customer service and admin screens
+- [ ] Deployment
 - [ ] Monitoring
 
 ## Disclaimer
