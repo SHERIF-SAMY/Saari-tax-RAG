@@ -1,18 +1,17 @@
 """Chats in an SQL database: each user has sessions, each session has messages, and a message can go to customer service.
 
 Every read and write names the user, so nobody reaches the session of someone else by guessing its id.
-SQLite is enough on one machine. For PostgreSQL change settings.database, not this file.
 """
 import re
 import uuid
-from datetime import datetime, timezone
 
-from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, MetaData, String, Table, Text, create_engine, delete, insert, select, update
+from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Table, Text, delete, insert, select, update
+from sqlalchemy.exc import IntegrityError
 
 from saari.config import settings
-from saari.text import DIGITS
+from saari.database import main, tables
+from saari.text import DIGITS, now
 
-tables = MetaData()
 sessions = Table('sessions', tables, Column('id', String(36), primary_key=True), Column('user_id', String(100), nullable=False, index=True),
                  Column('title', String(80), nullable=False), Column('created_at', DateTime(timezone=True), nullable=False))
 messages = Table('messages', tables, Column('id', Integer, primary_key=True),
@@ -35,17 +34,13 @@ def mask(text):
     return text
 
 
-def now():
-    return datetime.now(timezone.utc)
-
-
 class NotFound(Exception):
     """The session or message does not exist, or belongs to another user. The two are not told apart on purpose."""
 
 
 class Chats:
-    def __init__(self, url=None):
-        self.engine = create_engine(url or settings.database)
+    def __init__(self, engine=None):
+        self.engine = engine or main()
         tables.create_all(self.engine)
 
     def _own(self, db, user, session):
@@ -100,8 +95,11 @@ class Chats:
             if not row:
                 raise NotFound(message)
             self._own(db, user, row[0])
-            known = db.execute(select(handoffs.c.id).where(handoffs.c.message_id == message)).first()
-            return known[0] if known else db.execute(insert(handoffs).values(message_id=message, created_at=now())).inserted_primary_key[0]
+            try:
+                with db.begin_nested():
+                    return db.execute(insert(handoffs).values(message_id=message, created_at=now())).inserted_primary_key[0]
+            except IntegrityError:  # already sent, maybe a moment ago by a double click
+                return db.scalar(select(handoffs.c.id).where(handoffs.c.message_id == message))
 
     # For customer service only: these two see the questions of all users, so an API must check the role first.
     def open_handoffs(self):

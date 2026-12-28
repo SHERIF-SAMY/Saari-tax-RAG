@@ -1,0 +1,17 @@
+# The database for production, also on your own machine: docker compose up -d
+# The image is PostgreSQL 17 with pgvector, which does the vector search.
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
+    environment:
+      POSTGRES_USER: saari
+      POSTGRES_DB: saari
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?write it in .env}
+    ports: ["127.0.0.1:5432:5432"]  # only this machine can reach it
+    volumes: ["saari-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "saari"]
+      interval: 5s
+      retries: 10
+volumes:
+  saari-db:

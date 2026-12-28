@@ -1,29 +1,42 @@
 """The whole search for one question, which may have two queries: vectors, then the reranker, then the linked sources."""
 import re
+import threading
 from functools import lru_cache
 
 from saari.config import settings
+from saari.corpus import releases
 from saari.corpus.links import Links
-from saari.corpus.store import best_units, load, with_context
+from saari.corpus.store import with_context
 from saari.corpus.versions import status
+from saari.database import main
 from saari.retrieval.embeddings import vectors
 from saari.retrieval.reranker import rerank
 
+# The models here are not made for two threads at once, and one question already uses all cores: the next one waits.
+ONE_AT_A_TIME = threading.Lock()
 
-@lru_cache(maxsize=1)
+
 def corpus():
-    chunks, units, parts = load(), {}, {}
+    """The published laws. A new release is read at the next question, without a restart."""
+    return of_release(releases.current(main()))
+
+
+@lru_cache(maxsize=2)  # questions that began before a new release still need the last one
+def of_release(release):
+    chunks, _, windows, links = releases.read(main(), release)
+    units, parts = {}, {}
     for c in chunks:
         units.setdefault(c['unit'], []).append(c)
         parts.setdefault(c['unit'], []).append(with_context(c))
-    return chunks, units, parts, Links(chunks), vectors(settings.embedder, [with_context(c) for c in chunks])
+    return chunks, units, parts, Links(chunks, windows, links), release
 
 
-def search(queries, as_of):
-    """Return the units for the answer step, best first: the top results, then the units linked to them."""
-    chunks, _, parts, links, passages = corpus()
-    scores = vectors(settings.embedder, queries, question=True) @ passages.T
-    orders = rerank(settings.reranker, queries, [best_units(chunks, s) for s in scores], parts)
+def search(queries, as_of, laws=None):
+    """Return the units for the answer step, best first: the top results, then the units linked to them. laws: from corpus()."""
+    _, _, parts, links, release = laws or corpus()
+    with ONE_AT_A_TIME:
+        found = [releases.nearest(main(), release, v) for v in vectors(settings.embedder, queries, question=True)]
+        orders = rerank(settings.reranker, queries, found, parts)
     order = list(dict.fromkeys(u for same_place in zip(*orders) for u in same_place))  # queries take turns
     best = order[:settings.top]
     return best + links.expand(best, as_of, order, settings.linked)
@@ -41,9 +54,9 @@ def sentences(text):
     return out
 
 
-def sources(units, as_of):
+def sources(units, as_of, laws=None):
     """What the model reads about each unit. Dates are compared here, so the model is told the state of a deadline."""
-    _, by_unit, _, links, _ = corpus()
+    _, by_unit, _, links, _ = laws or corpus()
     kinds = {1: 'law', 2: 'ministerial decision', 3: 'tax authority instructions', 4: 'guide or form (lowest authority)'}
     out = []
     for n, unit in enumerate(units, 1):

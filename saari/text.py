@@ -1,6 +1,7 @@
 """Arabic text: one spelling for letters and digits, light stemming, and the numbers in a sentence."""
 import re
 import unicodedata
+from datetime import datetime, timezone
 
 DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 LETTERS = str.maketrans('أإآٱىةؤئ٠١٢٣٤٥٦٧٨٩', 'اااايهوي0123456789')
@@ -92,3 +93,7 @@ def said(text):
 def written(text):
     """The numbers that an answer states. A small number written as a word, as in ثلاثة شروط, is not checked."""
     return ({n for n in numbers(text, parts=False)} | {n for n in numbers(spelled(text), parts=False) if n >= 1000}) - set(SCALES.values())
+
+
+def now():
+    return datetime.now(timezone.utc)

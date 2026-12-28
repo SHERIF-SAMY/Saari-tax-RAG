@@ -1,4 +1,4 @@
-"""Read the corpus. Only this file knows where it is kept, so a database can replace the files later."""
+"""The files in data/ where a release is prepared. Answers read the database: see releases.py."""
 import csv
 import json
 

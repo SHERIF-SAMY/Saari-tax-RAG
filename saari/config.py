@@ -24,7 +24,21 @@ class Settings(BaseSettings):
     top: int = 5                  # results of the search
     linked: int = 5               # sources that links may add to them
     remembered: int = 3           # earlier questions of the chat that the model sees
-    database: str = f"sqlite:///{(DATA / 'chats.db').as_posix()}"  # chats of the users. postgresql://... in production
+    database: str = f"sqlite:///{(DATA / 'chats.db').as_posix()}"  # laws, users and chats. postgresql+psycopg://... in production
+
+    host: str = '127.0.0.1'       # 0.0.0.0 opens the API to the network
+    port: int = 8000
+    login_days: int = 7           # how long a login lasts
+    logins_per_quarter: int = 10  # tries of one address in 15 minutes, so nobody can guess passwords quickly
+    accounts_per_hour: int = 5    # of one address
+    questions_per_minute: int = 5  # of one user: the search handles one question at a time
+    questions_per_day: int = 50
+
+    langfuse_public_key: str = Field('', validation_alias='LANGFUSE_PUBLIC_KEY')  # no keys, no traces
+    langfuse_secret_key: SecretStr = Field(SecretStr(''), validation_alias='LANGFUSE_SECRET_KEY')
+    langfuse_url: str = Field('https://cloud.langfuse.com', validation_alias='LANGFUSE_BASE_URL')
+
+    release: int = 0              # 0 is the published release of the laws; the evaluation can read a draft
     keep_questions: bool = False  # only the evaluation keeps vectors of questions on disk: users' questions are private
 
 

@@ -37,8 +37,9 @@ class FakeModel:
 @pytest.fixture(autouse=True)
 def searched(monkeypatch):
     asked = []
-    monkeypatch.setattr(graph, 'search', lambda queries, as_of: asked.append(queries) or ['a'])
-    monkeypatch.setattr(graph, 'sources', lambda units, as_of: SOURCES)
+    monkeypatch.setattr(graph, 'corpus', lambda: None)
+    monkeypatch.setattr(graph, 'search', lambda queries, as_of, laws: asked.append(queries) or ['a'])
+    monkeypatch.setattr(graph, 'sources', lambda units, as_of, laws: SOURCES)
     return asked
 
 
