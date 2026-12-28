@@ -59,7 +59,22 @@ class Session(BaseModel):
 
 
 class Question(BaseModel):
+    egyptian: bool = Field(False, description='answer in Egyptian Arabic instead of simple formal Arabic')
     question: Annotated[str, Field(min_length=1, max_length=2000, pattern=r'\S'), AfterValidator(no_zero)]
+
+
+class Alternative(BaseModel):
+    cite: str
+    action: str
+    closes: str
+
+
+class Deadline(BaseModel):
+    action: str
+    opens: str
+    closes: str
+    state: Literal['open', 'closed', 'not open yet']
+    alternatives: list[Alternative]
 
 
 class Citation(BaseModel):
@@ -67,6 +82,9 @@ class Citation(BaseModel):
     cite: str
     pages: list[int]
     quotes: list[str]
+    effective: str | None = Field(description='in force since: a day, a month or a year. null when the source does not say')
+    issued: str | None
+    deadlines: list[Deadline]
 
 
 class Answer(BaseModel):
@@ -76,6 +94,8 @@ class Answer(BaseModel):
     missing: str
     citations: list[Citation]
     offer_support: bool
+    notice: str
+    suggestions: list[str]
 
 
 class Message(BaseModel):
@@ -89,9 +109,15 @@ class Message(BaseModel):
     support_answer: str | None
 
 
+class Handoff(BaseModel):
+    ticket: int
+    summary: str
+
+
 class Ticket(BaseModel):
     id: int
     question: str
+    summary: str | None
     action: str
     created_at: Time
 
@@ -208,12 +234,12 @@ def create_app(assistant=None):
     def ask(session: str, body: Question, user: User, request: Request) -> Answer:
         minute(user['id'])
         day(user['id'])
-        return request.app.state.assistant.reply(user['id'], session, body.question)
+        return request.app.state.assistant.reply(user['id'], session, body.question, egyptian=body.egyptian)
 
     @app.post('/messages/{message}/handoff')
-    def hand_off(message: Id, user: User, chats: Chats_) -> dict[Literal['ticket'], int]:
-        """Call it only after the user agrees: a person will read the question."""
-        return {'ticket': chats.hand_off(user['id'], message)}
+    def hand_off(message: Id, user: User, request: Request) -> Handoff:
+        """Call it only after the user agrees: a person will read the question and a summary of the chat."""
+        return request.app.state.assistant.hand_off(user['id'], message)
 
     @app.get('/support/tickets')
     def tickets(user: Staff, chats: Chats_) -> list[Ticket]:

@@ -15,7 +15,8 @@ from saari.config import settings
 
 SOURCES = [{'n': 1, 'unit': 'a', 'cite': 'مادة 42', 'doc': 'x', 'pages': [2], 'authority': 'law', 'facts': [],
             'sentences': ['تفرض ضريبة بسعر ٢,٥٪ على إجمالى قيمة التصرف']}]
-GOOD = {'action': 'answer', 'answer': 'حوالي {calc1} جنيه [1.1].', 'calculations': [{'expression': '3000000 * 2.5 / 100'}], 'missing': ''}
+GOOD = {'action': 'answer', 'answer': 'حوالي {calc1} جنيه [1.1].', 'calculations': [{'expression': '3000000 * 2.5 / 100'}], 'missing': '',
+        'suggestions': ['متى يُسدد المبلغ؟']}
 BAD = {**GOOD, 'answer': 'حوالي {calc1} جنيه [9.1].'}
 FORMAL = 'ما الضريبة على بيع عقار بمبلغ 3 مليون جنيه؟'
 
@@ -47,6 +48,14 @@ def test_formal_question_goes_straight_to_the_search(searched):
     model = FakeModel(GOOD)
     out = graph.build(model).invoke({'question': FORMAL})
     assert out['result']['answer'] == 'حوالي 75,000 جنيه [1].' and searched == [[FORMAL]] and len(model.prompts) == 1
+
+
+def test_formal_arabic_is_the_default_and_egyptian_is_a_choice():
+    model = FakeModel(GOOD, GOOD)
+    saari = graph.build(model)
+    graph.ask(saari, 'بعت شقة بـ 3 مليون جنيه، ضريبتها؟')
+    graph.ask(saari, FORMAL, egyptian=True)
+    assert 'فصحى' in model.prompts[0] and 'Egyptian Arabic, and keep' in model.prompts[1] and 'فصحى' not in model.prompts[1]
 
 
 def test_rejected_reply_goes_back_once_with_the_reason():

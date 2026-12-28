@@ -67,3 +67,9 @@ def test_right_units_are_accepted(text):
 def test_wrong_answer_is_rejected(name):
     with pytest.raises(Rejected):
         check({**good, **WRONG[name]}, law, asked)
+
+
+def test_suggestions_are_cleaned_and_never_reject_the_answer():
+    reply = {'action': 'answer', 'answer': 'من 500 ألف لـ 2 مليون [2.1].', 'suggestions': ['متى أسدد؟ [1.1]', 'متى أسدد؟', 'هل الضريبة 77%؟', ' ', 'أين؟', 'كيف؟', 'لماذا؟']}
+    assert check(reply, law, asked)['suggestions'] == ['متى أسدد؟', 'أين؟', 'كيف؟']
+    assert check({**reply, 'action': 'decline', 'answer': 'غير مذكور.'}, law, asked)['suggestions'] == []

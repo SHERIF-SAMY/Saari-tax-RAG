@@ -1,7 +1,8 @@
 """Bring the sources that belong together, even when the search missed them.
 
 For each result, in this order, up to EXTRA units in total:
-  1. what changes the answer    the decision that extended a deadline (data/windows.csv), an official correction and its article
+  1. what changes the answer    the decision that extended a deadline (data/windows.csv), an official correction and its article,
+                                and when a deadline has closed, another way that is still open on that date
   2. based_on                   guide -> the article that it puts in simple words: the answer must rest on the law
   3. explains, steps            in both directions between an article and the instructions or services about it
   4. the same service        a service of the guide is cut into parts: documents, steps, time. One part brings the others
@@ -16,7 +17,7 @@ from saari.text import DIGITS
 
 EXTRA = 5
 SERVICES = 'دليل خدمات مصلحة الضرائب'
-RELATIONS = {'based_on', 'explains', 'steps'}
+RELATIONS = {'based_on', 'explains', 'steps', 'alternative'}
 
 
 class Links:
@@ -38,12 +39,16 @@ class Links:
         for w in status(self.first[unit], as_of, self.windows)['windows']:
             for source in w['sources']:
                 yield 0, source
+            for other in self.alternatives(w, as_of):
+                yield 0, other['unit']
         for corrected, errata in self.corrections.items():
             if unit == corrected:
                 yield 0, errata
             elif unit == errata:
                 yield 0, corrected
         for link in self.links:
+            if link['relation'] == 'alternative':
+                continue
             if link['source'] == unit:
                 yield (1 if link['relation'] == 'based_on' else 2), link['target']
             elif link['target'] == unit and link['relation'] != 'based_on':
@@ -51,6 +56,14 @@ class Links:
         for part in self.services.get(self.first[unit]['context'], []):
             if part != unit:
                 yield 3, part
+
+    def alternatives(self, window, as_of):
+        """What is still open on that date for someone who missed this window."""
+        if window['state'] != 'closed':
+            return []
+        targets = dict.fromkeys(l['target'] for l in self.links if l['relation'] == 'alternative' and l['source'] in window['sources'])
+        return [{'unit': unit, 'cite': self.first[unit]['cite'], 'action': w['action'], 'closes': w['closes']}
+                for unit in targets for w in status(self.first[unit], as_of, self.windows)['windows'] if w['state'] == 'open']
 
     def expand(self, results, as_of, order, extra=EXTRA):
         """The units to add to the results. order: the whole search list, best first."""

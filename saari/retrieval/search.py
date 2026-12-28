@@ -60,15 +60,23 @@ def sources(units, as_of, laws=None):
     kinds = {1: 'law', 2: 'ministerial decision', 3: 'tax authority instructions', 4: 'guide or form (lowest authority)'}
     out = []
     for n, unit in enumerate(units, 1):
-        first, facts = by_unit[unit][0], []
+        first, facts, deadlines = by_unit[unit][0], [], []
         now = status(first, as_of, links.windows)
         if now['in_force'] is False:
             facts.append(f'NOT IN FORCE YET on {as_of}')
         for w in now['windows']:
+            alternatives = []
             facts.append(f"DEADLINE {w['state'].upper()}: {w['action']}, from {w['opens']} to {w['closes']}. {w['note']}".strip())
+            for other in links.alternatives(w, as_of):
+                until = f"{other['action']}, until {other['closes']}"
+                if other['unit'] in units:
+                    facts.append(f"ALTERNATIVE STILL OPEN, only for someone who missed '{w['action']}': {until}. See source {units.index(other['unit']) + 1}. Its conditions may differ.")
+                alternatives.append(other)
+            deadlines.append({k: w[k] for k in ('action', 'opens', 'closes', 'state')} | {'alternatives': alternatives})
         if any('corrected_by' in c for c in by_unit[unit]):
             facts.append('This text already includes the official correction.')
         out.append({'n': n, 'unit': unit, 'cite': first['cite'], 'pages': sorted({p for c in by_unit[unit] for p in c['pages']}),
-                    'doc': first['doc'], 'authority': kinds[first['rank']], 'facts': facts,
+                    'doc': first['doc'], 'authority': kinds[first['rank']], 'facts': facts, 'deadlines': deadlines,
+                    'effective': first['effective'], 'issued': first['issued'] or first['published'],
                     'sentences': [s for c in by_unit[unit] for s in sentences(c['text'])]})
     return out

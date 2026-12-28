@@ -15,7 +15,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from saari.answering.model import busy, chat_model, retry_policy
-from saari.answering.prompts import (GREETING, REFUSAL, THANKS, UNAVAILABLE, Queries, Reply, SmallTalk, answer_prompt, is_arabic,
+from saari.answering.prompts import (GREETING, REFUSAL, THANKS, UNAVAILABLE, Queries, Reply, SmallTalk, answer_prompt, in_language,
                                      rewrite_prompt, small_talk_prompt)
 from saari.answering.rewrite import THANKS as THANK_WORDS
 from saari.answering.rewrite import is_greeting, maybe_small_talk, own_words, reason, safe, words_of
@@ -30,6 +30,7 @@ TRIES = 2
 class State(TypedDict, total=False):
     question: str
     as_of: str | None                       # the date that the answer is for: today when it is not given
+    egyptian: bool                          # the user chose Egyptian Arabic; the default is simple formal Arabic
     history: list[dict]                     # one {question, answer} for each earlier turn
     before: str                             # the user's last questions, one on each line, oldest first
     queries: list[str]
@@ -48,7 +49,7 @@ def begin(state):
 
 
 def fixed(action, text, question):
-    return {'action': action, 'answer': text['ar' if is_arabic(question) else 'en'], 'missing': '', 'calculations': [], 'citations': []}
+    return {'action': action, 'answer': in_language(text, question), 'missing': '', 'calculations': [], 'citations': [], 'suggestions': []}
 
 
 def gate(state):
@@ -96,7 +97,7 @@ def build(model=None):
         question, turns = state['question'], state.get('history') or []
         spare = fixed('small_talk', THANKS if words_of(question) & THANK_WORDS else GREETING, question)
         try:
-            out = talker.invoke(small_talk_prompt(question, turns[-1] if turns else None))['parsed']
+            out = talker.invoke(small_talk_prompt(question, turns[-1] if turns else None, state.get('egyptian')))['parsed']
         except Exception as error:
             if not busy(error):
                 raise
@@ -112,7 +113,7 @@ def build(model=None):
         return {'queries': safe(found, state['question'], state['before']), 'replies': [out['raw'].text]}
 
     def generate(state):
-        text = answer_prompt(state['question'], state['sources'], state['as_of'], state['before'])
+        text = answer_prompt(state['question'], state['sources'], state['as_of'], state['before'], state.get('egyptian'))
         if state['failures']:
             text += f"\n\n# Your last reply was rejected\n{state['failures'][-1]}\nWrite the whole reply again."
         out = writer.invoke(text)
@@ -137,10 +138,10 @@ def build(model=None):
     return graph.compile()
 
 
-def ask(graph, question, history=(), as_of=None, config=None):
+def ask(graph, question, history=(), as_of=None, config=None, egyptian=False):
     """What a user gets, also when the model is down. config: callbacks that record the run (saari/tracing.py). The evaluation calls the graph itself: a failure there must stop it."""
     try:
-        return graph.invoke({'question': question, 'history': list(history), 'as_of': as_of}, config)['result']
+        return graph.invoke({'question': question, 'history': list(history), 'as_of': as_of, 'egyptian': egyptian}, config)['result']
     except Exception as error:
         if not busy(error):
             raise

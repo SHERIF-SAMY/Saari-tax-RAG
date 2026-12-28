@@ -1,6 +1,6 @@
 """Check an answer from the model, and do its arithmetic.
 
-The model returns JSON: action, answer, calculations [{expression}], missing. In the answer, [2.3] points to sentence 3
+The model returns JSON: action, answer, calculations [{expression}], missing, suggestions. In the answer, [2.3] points to sentence 3
 of source 2, and [2.0] to our own facts about its deadlines: the model never copies the law, the code fetches the sentence. {calc1} stands for the result of
 calculation 1, always an amount of money: the model never writes a result. Any other number must come from the user or from a cited source.
 Code can prove that a sentence exists and that a sum is right. It cannot prove that the sentence supports the answer:
@@ -17,7 +17,7 @@ OPERATIONS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.m
 
 # A right number with the wrong unit, or none, still misleads: "a rate of 75,000", "within 60 of the sale".
 NUMBER = r'[\d٠-٩][\d٠-٩.,٫٬/-]*'
-LEAD = r'(?:\s+(?:هي|هو|قدرها|قدره|تبلغ|حوالي|تقريبا|لا تتجاوز|لا تزيد عن|لا تزيد على|لا تقل عن|of|about|approximately|up to))*[\s(*]+'
+LEAD = r'(?:\s+(?:هي|هو|قدرها|قدره|تبلغ|حوالي|نحو|تقريبا|لا تتجاوز|لا تزيد عن|لا تزيد على|لا تقل عن|of|about|approximately|up to))*[\s(*]+'
 RATE = rf'(?<!\w)(?:[وب]?(?:ال)?نسبة|[وب]?نسبته|[وب]?نسبتها|[وب]سعر|rate of)(?!\w){LEAD}'
 PERCENT = r'[\s)*]*(?:[%٪]|ب?ف[يى] (?:المائة|المئة|المية|الألف)|بال(?:مائة|مئة|مية|ألف)|per ?cent|per (?:thousand|mille))'
 MONEY = r'[\s)*]*(?:ال)?(?:جنيه|ج\.م|EGP|L\.?E|(?:Egyptian )?pounds?)'
@@ -69,6 +69,12 @@ def check_language(text):
         raise Rejected(f'"{m[0].strip()}" is English in an Arabic answer: write the whole answer in Arabic')
 
 
+def next_questions(suggestions, known):
+    """At most three. One with a number that nobody gave is dropped: it is not worth rejecting a good answer."""
+    clean = dict.fromkeys(re.sub(r'\[[\d.,،; ]+\]', '', s).strip() for s in suggestions)
+    return [s for s in clean if s and len(s) <= 200 and '{' not in s and not written(s) - known][:3]
+
+
 def check(reply, sources, asked):
     """Return the finished answer, or raise Rejected with the reason. asked: everything that the user wrote."""
     action, text = reply.get('action'), reply.get('answer', '').strip()
@@ -114,9 +120,12 @@ def check(reply, sources, asked):
     check_language(plain)
     for name, result in results.items():
         text = text.replace(f'{{{name}}}', f'{result:,.2f}'.rstrip('0').rstrip('.'))
+    everything = known.union(*(said(' '.join([*s['sentences'], s['cite'], *s.get('facts', [])])) for s in sources))
     return {'action': action, 'answer': text, 'missing': reply.get('missing', ''),
+            'suggestions': next_questions(reply.get('suggestions', []), everything) if action in ('answer', 'partial') else [],
             'calculations': [{**c, 'result': r} for c, r in zip(reply.get('calculations', []), results.values())],
             'citations': [{'n': n, 'unit': by_number[n]['unit'], 'cite': by_number[n]['cite'], 'doc': by_number[n]['doc'],
-                           'pages': by_number[n]['pages'], 'facts': by_number[n]['facts'] if 0 in which else [],
+                           'pages': by_number[n]['pages'],
+                           **{k: by_number[n].get(k) for k in ('effective', 'issued')}, 'deadlines': by_number[n].get('deadlines', []), 'facts': by_number[n]['facts'] if 0 in which else [],
                            'quotes': [by_number[n]['sentences'][i - 1] for i in sorted(which) if i]}
                           for n, which in sorted(cited.items())]}
