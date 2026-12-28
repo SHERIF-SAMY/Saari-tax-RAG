@@ -4,6 +4,7 @@ For each result, in this order, up to EXTRA units in total:
   1. what changes the answer    the decision that extended a deadline (data/windows.csv), an official correction and its article
   2. based_on                   guide -> the article that it puts in simple words: the answer must rest on the law
   3. explains, steps            in both directions between an article and the instructions or services about it
+  4. the same service        a service of the guide is cut into parts: documents, steps, time. One part brings the others
 Within one kind, the unit that the search itself ranked higher comes first. One step only: links of links are not followed.
 Each row of data/links.csv was checked by hand and has its evidence, a phrase from the source.
 """
@@ -15,6 +16,7 @@ from saari.corpus.versions import status
 from saari.text import DIGITS
 
 EXTRA = 5
+SERVICES = 'دليل خدمات مصلحة الضرائب'
 RELATIONS = {'based_on', 'explains', 'steps'}
 
 
@@ -26,6 +28,10 @@ class Links:
             self.first.setdefault(c['unit'], c)
             if 'corrected_by' in c:
                 self.corrections.setdefault(c['unit'], c['corrected_by'])
+        self.services = {}
+        for unit, c in self.first.items():
+            if c['cite'].startswith(SERVICES):
+                self.services.setdefault(c['context'], []).append(unit)
         self.windows, self.links = rows('windows.csv'), rows('links.csv')
 
     def related(self, unit, as_of):
@@ -43,6 +49,9 @@ class Links:
                 yield (1 if link['relation'] == 'based_on' else 2), link['target']
             elif link['target'] == unit and link['relation'] != 'based_on':
                 yield 2, link['source']
+        for part in self.services.get(self.first[unit]['context'], []):
+            if part != unit:
+                yield 3, part
 
     def expand(self, results, as_of, order, extra=EXTRA):
         """The units to add to the results. order: the whole search list, best first."""
