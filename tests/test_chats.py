@@ -1,8 +1,6 @@
 """Chats in a database that lives only in memory, and one whole turn of the service."""
 import pytest
-from sqlalchemy.pool import StaticPool
 
-from saari import chats as module
 from saari import service
 from saari.chats import Chats, NotFound, mask
 
@@ -12,10 +10,8 @@ def result(action='answer', answer='رد'):
 
 
 @pytest.fixture
-def chats(monkeypatch):
-    create = module.create_engine
-    monkeypatch.setattr(module, 'create_engine', lambda url: create(url, poolclass=StaticPool, connect_args={'check_same_thread': False}))
-    return Chats('sqlite://')
+def chats(engine):
+    return Chats(engine)
 
 
 def test_nobody_reaches_the_session_of_another_user(chats):
@@ -66,7 +62,7 @@ def test_amounts_and_law_numbers_are_not_hidden():
 
 def test_service_saves_the_turn_masks_it_and_offers_support(chats, monkeypatch):
     seen = []
-    monkeypatch.setattr(service, 'ask', lambda graph, question, history, as_of: seen.append((question, history)) or result('decline'))
+    monkeypatch.setattr(service, 'ask', lambda graph, question, history, as_of, config: seen.append((question, history)) or result('decline'))
     saari, session = service.Assistant(chats, graph=object()), chats.start('mona')
     first = saari.reply('mona', session, 'رقمي 01012345678 عليا ضريبة؟')
     saari.reply('mona', session, 'طب إمتى؟')

@@ -1,14 +1,13 @@
 """The built corpus: links, deadlines and official corrections. Needs data/chunks.jsonl, which is not in the repository."""
 import copy
 import json
-from datetime import date
 
 import pytest
 
 from saari.config import DATA
 from saari.corpus import links
 from saari.corpus.store import load, rows
-from saari.corpus.versions import last_day, status
+from saari.corpus.versions import check, status
 
 pytestmark = pytest.mark.skipif(not (DATA / 'chunks.jsonl').exists(), reason='run python -m saari.corpus.chunks first')
 
@@ -21,13 +20,7 @@ def corpus():
 def test_deadlines(corpus):
     windows = rows('windows.csv')
     chunks = {c['id']: c for c in corpus}
-    known = {c['unit'] for c in chunks.values()}
-    for w in windows:
-        missing = set(w['units'].split() + w['sources'].split()) - known
-        assert not missing, f'unknown units {missing}'
-        assert w['opens'] <= w['closes']
-        if w['months']:
-            assert last_day(date.fromisoformat(w['opens']), int(w['months'])).isoformat() == w['closes'], w
+    check(windows, corpus)
 
     def state(unit, as_of, word):
         return next((w['state'], w['closes']) for w in status(chunks[unit], as_of, windows)['windows'] if word in w['action'])
@@ -62,7 +55,7 @@ def test_wrong_link_is_caught(corpus, field, value):
 
 def test_one_part_of_a_service_brings_the_others(corpus):
     """The steps of a registration are of little use without its documents, which are in another chunk."""
-    found = dict((unit, kind) for kind, unit in links.Links(corpus).related('guide-services#2', '2026-12-28'))
+    found = dict((unit, kind) for kind, unit in links.Links(corpus, rows('windows.csv'), rows('links.csv')).related('guide-services#2', '2026-12-28'))
     assert found['guide-services#1'] == found['guide-services#3'] == 3 and 'guide-services#4' not in found
 
 

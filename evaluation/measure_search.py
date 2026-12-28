@@ -12,7 +12,7 @@ import sys
 from evaluation.questions import group, questions
 from saari.config import EVAL, settings
 from saari.corpus.links import Links
-from saari.corpus.store import best_units, load, with_context
+from saari.corpus.store import best_units, load, rows, with_context
 from saari.retrieval.bm25 import BM25
 from saari.retrieval.embeddings import MODELS, vectors
 from saari.retrieval.reranker import RERANKERS, rerank
@@ -89,7 +89,7 @@ if __name__ == '__main__':
                    for q, gold, rs in found for u, r in zip(gold, rs)]
     best = methods.get('bge-m3 + mminilm')
     if best:  # what the answer step will get: the top 5 and the units linked to them
-        links, size = Links(chunks), {}
+        links, size = Links(chunks, rows('windows.csv'), rows('links.csv')), {}
         for c in chunks:
             size[c['unit']] = size.get(c['unit'], 0) + len(c['text'].split())
         linked, extra = [], []

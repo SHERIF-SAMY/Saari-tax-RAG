@@ -21,7 +21,7 @@ from saari.answering.rewrite import THANKS as THANK_WORDS
 from saari.answering.rewrite import is_greeting, maybe_small_talk, own_words, reason, safe, words_of
 from saari.answering.verify import Rejected, check
 from saari.config import settings
-from saari.retrieval.search import search, sources
+from saari.retrieval.search import corpus, search, sources
 from saari.text import written
 
 TRIES = 2
@@ -64,7 +64,8 @@ def after_small_talk(state):
 
 
 def retrieve(state):
-    return {'sources': sources(search(state['queries'], state['as_of']), state['as_of'])}
+    laws = corpus()  # once, so a release that is published now cannot change them between the two steps
+    return {'sources': sources(search(state['queries'], state['as_of'], laws), state['as_of'], laws)}
 
 
 def verify(state):
@@ -136,10 +137,10 @@ def build(model=None):
     return graph.compile()
 
 
-def ask(graph, question, history=(), as_of=None):
-    """What a user gets, also when the model is down. The evaluation calls the graph itself: a failure there must stop it."""
+def ask(graph, question, history=(), as_of=None, config=None):
+    """What a user gets, also when the model is down. config: callbacks that record the run (saari/tracing.py). The evaluation calls the graph itself: a failure there must stop it."""
     try:
-        return graph.invoke({'question': question, 'history': list(history), 'as_of': as_of})['result']
+        return graph.invoke({'question': question, 'history': list(history), 'as_of': as_of}, config)['result']
     except Exception as error:
         if not busy(error):
             raise

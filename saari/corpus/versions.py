@@ -32,6 +32,16 @@ def status(chunk, as_of, windows):
     return {'in_force': None if start is None else start <= as_of, 'windows': found}
 
 
+def check(windows, chunks):
+    known = {c['unit'] for c in chunks}
+    for w in windows:
+        missing = set(w['units'].split() + w['sources'].split()) - known
+        assert not missing, f'unknown units {missing}'
+        assert w['opens'] <= w['closes'], w
+        if w['months']:
+            assert last_day(date.fromisoformat(w['opens']), int(w['months'])).isoformat() == w['closes'], w
+
+
 if __name__ == '__main__':
     windows, chunks = rows('windows.csv'), load()
     as_of = sys.argv[1] if len(sys.argv) > 1 else date.today().isoformat()

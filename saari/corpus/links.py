@@ -11,7 +11,6 @@ Each row of data/links.csv was checked by hand and has its evidence, a phrase fr
 import re
 from collections import Counter
 
-from saari.corpus.store import rows
 from saari.corpus.versions import status
 from saari.text import DIGITS
 
@@ -21,7 +20,7 @@ RELATIONS = {'based_on', 'explains', 'steps'}
 
 
 class Links:
-    def __init__(self, chunks):
+    def __init__(self, chunks, windows, links):
         self.first = {}  # one chunk of each unit is enough: its parts share dates and links
         self.corrections = {}
         for c in chunks:
@@ -32,7 +31,7 @@ class Links:
         for unit, c in self.first.items():
             if c['cite'].startswith(SERVICES):
                 self.services.setdefault(c['context'], []).append(unit)
-        self.windows, self.links = rows('windows.csv'), rows('links.csv')
+        self.windows, self.links = windows, links
 
     def related(self, unit, as_of):
         """Yield (kind, unit) for one result. A lower kind is more important."""

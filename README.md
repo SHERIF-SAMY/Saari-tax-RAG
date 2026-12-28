@@ -40,9 +40,10 @@ flowchart TB
     subgraph users ["Who uses it"]
         direction LR
         CLI["Terminal chat"]
-        API["FastAPI +<br/>web interface"]:::planned
+        API["FastAPI<br/>login, limits"]
+        WEB["Web interface"]:::planned
         ADMIN["Admin panel<br/>for new laws"]:::planned
-        CLI ~~~ API ~~~ ADMIN
+        CLI ~~~ API ~~~ WEB ~~~ ADMIN
     end
     subgraph saari ["saari package"]
         direction LR
@@ -52,21 +53,21 @@ flowchart TB
         ANSWER -- "question, date" --> SEARCH -- "reads" --> CORPUS
     end
     LLM["Gemini<br/>via LangChain"]
-    FILES[("chunks, CSV<br/>tables, vectors")]
-    CHATS[("chats.db<br/>users, sessions,<br/>support tickets")]
+    FILES["Files in data/<br/>prepared and reviewed"]
+    DB[("<b>PostgreSQL + pgvector</b><br/>releases of the laws, vectors,<br/>users, chats, tickets")]
     EVAL["<b>evaluation</b><br/>61 questions"]
-    LF["Langfuse<br/>traces, ratings"]:::planned
+    LF["Langfuse<br/>traces (optional)"]
     users --> saari
     saari -- "sources" --> LLM
     LLM -- "proposed answer" --> saari
-    saari -- "loads" --> FILES
-    saari -- "history" --> CHATS
+    FILES -- "checked release" --> DB
+    saari -- "published laws,<br/>history" --> DB
     EVAL -- "measures" --> saari
-    saari -.-> LF
+    saari -- "traces" --> LF
     classDef planned stroke-dasharray: 5 5
 ```
 
-Each part has one job, so it can change alone: another model is a setting, and a database would replace only `saari/corpus/store.py`.
+Each part has one job, so it can change alone: another model is a setting, and SQLite or PostgreSQL is one line in `.env`.
 
 ## The law graph
 
@@ -110,12 +111,12 @@ flowchart TB
         end
         A_1 --> A_2
     end
-    subgraph S ["Shared stores: written by path A, read by path B"]
+    subgraph S ["Database: path A writes a release, path B reads the published one"]
         direction LR
-        S1[("Vectors<br/>of the chunks")]:::store
-        S2[("chunks.jsonl<br/>text and metadata")]:::store
-        S3[("windows.csv<br/>deadlines")]:::store
-        S4[("links.csv<br/>related sources")]:::store
+        S1[("vectors<br/>beside their text")]:::store
+        S2[("chunks<br/>text and metadata")]:::store
+        S3[("windows<br/>deadlines")]:::store
+        S4[("links<br/>related sources")]:::store
         S5["Same embedding<br/>model in A7, B4"]:::config
         S1 ~~~ S2 ~~~ S3 ~~~ S4 ~~~ S5
     end
@@ -136,7 +137,7 @@ flowchart TB
             B10 -- "wrong once" --> B9
             B10 -- pass --> B11["<b>B11 Answer</b><br/>exact quotes,<br/>calculated amounts"]:::done
             B10 -- "wrong twice or<br/>model down" --> BF["<b>Fallback</b><br/>fixed reply, offer<br/>customer service"]:::fail
-            B11 -- save --> DB[("chats.db<br/>history, tickets")]:::store
+            B11 -- save --> DB[("chats<br/>history, tickets")]:::store
             BF -- save --> DB
         end
         B_1 --> B_2 --> B_3
@@ -167,10 +168,13 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | Path | What it holds |
 |---|---|
 | `saari/config.py` | paths and settings (`.env`) |
-| `saari/corpus/` | chunks, legal versions and deadlines, links between sources |
+| `saari/database.py` | the connection: PostgreSQL, or SQLite for a quick try |
+| `saari/corpus/` | chunks, legal versions and deadlines, links between sources, releases in the database |
 | `saari/retrieval/` | embeddings, reranker, BM25 baseline, the whole search |
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
+| `saari/api.py`, `saari/users.py` | web API, accounts and roles |
+| `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
 | `scripts/` | data work: download, OCR, conversion to Markdown, the law map |
@@ -179,12 +183,38 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 ```bash
 python -m saari.corpus.chunks          # path A: build and check the chunks
 python -m saari.retrieval.embeddings bge-m3   # path A: build their vectors
+python -m saari.corpus.releases add "what is new"   # path A: check it all and save a draft in the database
+python -m saari.corpus.releases publish ID   # path A: answers use it from the next question; an older ID goes back
 python -m scripts.law_map             # path A: rebuild the map of the laws
 python -m saari                        # chat in the terminal (--sessions lists old chats)
+python -m saari.api                    # web API, documented at http://127.0.0.1:8000/docs
+python -m saari.users NAME support     # let a registered user answer tickets
 python -m saari.support                # questions sent to customer service
 python -m evaluation.measure_search    # measure the search
 python -m pytest                       # run the tests
 ```
+
+### Database
+
+Without settings the program uses a SQLite file, which is enough to try it. For PostgreSQL, copy `.env.example` to `.env`, choose a password, then:
+
+```bash
+docker compose up -d
+python -m saari.corpus.releases add "first release"
+python -m saari.corpus.releases publish 1
+```
+
+The laws are saved as releases. A release is checked, saved whole or not at all, and published in one step, so a user never reads half of an update, and an older release can come back. Foreign keys refuse a link to an article that does not exist. The files in `data/` are where a release is prepared and reviewed in Git; until the admin panel exists, change them and add a release, never the tables.
+
+Each chunk is one row: its text, its article and its vector. pgvector does the search in PostgreSQL, about 10 ms for 224 chunks. It compares the question with all of them, so nothing is missed; an HNSW index can wait until the corpus is much larger. SQLite has no vector search, so there Python compares the same vectors. Both give the 61 evaluation questions the same sources.
+
+`SAARI_RELEASE=ID` lets the evaluation read a draft before the users do. `SAARI_TEST_DATABASE=postgresql+psycopg://.../saari_test` runs the tests on PostgreSQL.
+
+### API
+
+A login returns a random token, sent as `Authorization: Bearer ...`. The database keeps only its hash, and passwords are hashed with bcrypt. A user reaches only their own sessions, and tickets are open only to the `support` and `admin` roles, which are given on the server and never through the API.
+
+Traces start when `.env` has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. They hold the questions and answers, with ids, phones and emails hidden but not names, so tell the users before turning them on. The limits on requests are in `saari/config.py` and live in the memory of one server.
 
 ## Roadmap
 
@@ -194,7 +224,8 @@ python -m pytest                       # run the tests
 - [x] Evaluation set (first version)
 - [x] Retrieval with reranking and linked sources (hybrid search was measured and not kept)
 - [ ] Cited answers that decline when unsure (first version works, answers still being reviewed)
-- [ ] API, web interface and deployment
+- [x] API with login, roles, limits and optional Langfuse traces
+- [ ] Web interface and deployment
 - [ ] Monitoring
 
 ## Disclaimer
