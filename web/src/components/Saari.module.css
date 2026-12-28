@@ -1,0 +1,14 @@
+.robot { display: block; width: 100%; height: auto; }
+.eyes { transform-box: fill-box; transform-origin: center; animation: blink 6s infinite; }
+.robot[data-mood="searching"] .eyes { animation: look 1.8s ease-in-out infinite; }
+@keyframes blink { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
+@keyframes look { 0%, 100% { transform: translateX(-9px); } 50% { transform: translateX(9px); } }
+.face { position: relative; display: block; flex: none; }
+.face::before { content: ""; position: absolute; inset-inline: 0; bottom: 0; aspect-ratio: 1; border-radius: 50%; background: var(--yellow); }
+.face > svg { position: absolute; inset: 0; height: 100%; clip-path: inset(0 0 0 0 round 0 0 50% 50% / 0 0 42% 42%); }
+.logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo > span:first-child { flex: none; }
+.name { display: flex; flex-direction: column; font: 700 1em/1.35 var(--display), sans-serif; color: var(--navy); }
+.name > span { font-weight: 500; font-size: 0.42em; line-height: 1.3; text-align: right; color: var(--blue); }
+.logo[data-light] .name { color: #fff; }
+.logo[data-light] .name > span { color: var(--yellow); }
