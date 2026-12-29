@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError, COOKIE } from "./api";
+import { read } from "./profile";
 
 export type FormState = { error: string; name: string } | undefined;
 
@@ -55,6 +56,42 @@ export async function handOff(message: number): Promise<number | null> {
   } catch {
     return null;
   }
+}
+
+export async function rate(message: number, good: boolean | null) {
+  try {
+    await api(`/messages/${Number(message)}/feedback`, { method: "PUT", body: { good } });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type Saved = { ok: boolean; text: string } | undefined;
+
+export async function saveProfile(_: Saved, form: FormData): Promise<Saved> {
+  const profile = read(form);
+  if (!profile) return { ok: false, text: "اكتب المبيعات رقما بالجنيه، مثل 800000." };
+  try {
+    await api("/profile", { method: "PUT", body: profile });
+    return { ok: true, text: "حُفظت بياناتك." };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) redirect("/login");
+    if (error instanceof ApiError && error.status === 422) return { ok: false, text: "راجع البيانات: النشاط والمأمورية 80 حرفا على الأكثر، والتواريخ كاملة." };
+    return { ok: false, text: "لم تُحفظ البيانات. حاول بعد قليل." };
+  }
+}
+
+export async function deleteAccount(_: Saved, form: FormData): Promise<Saved> {
+  try {
+    await api("/me/delete", { method: "POST", body: { password: String(form.get("password") ?? "") } });
+  } catch (error) {
+    const status = error instanceof ApiError ? error.status : 500;
+    if (status === 401) redirect("/login");
+    return { ok: false, text: status === 403 || status === 422 ? "كلمة المرور غير صحيحة." : status === 429 ? WAIT : "لم يُحذف الحساب. حاول بعد قليل." };
+  }
+  (await cookies()).delete(COOKIE);
+  redirect("/");
 }
 
 export async function deleteChat(id: string) {

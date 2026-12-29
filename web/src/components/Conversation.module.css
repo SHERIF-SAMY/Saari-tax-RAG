@@ -33,3 +33,7 @@
 .failed { color: var(--error); font-weight: 600; }
 .problem { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fdf0e7; }
 .list[data-small] .problem { padding: 12px 14px; }
+.opinion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; color: var(--grey); }
+.opinion button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 12px; background: none; color: var(--navy); }
+.opinion button:hover { background: var(--pale); }
+.opinion button[aria-pressed="true"] { border-color: var(--blue); background: var(--tint); font-weight: 600; }

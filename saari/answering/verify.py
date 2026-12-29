@@ -24,6 +24,15 @@ MONEY = r'[\s)*]*(?:ال)?(?:جنيه|ج\.م|EGP|L\.?E|(?:Egyptian )?pounds?)'
 PERIOD = rf'(?<!\w)(?:خلال|within){LEAD}{NUMBER}(?=[\s)*]*(?:$|[.,،؛;:](?!\d)|(?:من|بعد|على|اعتبار\w*|of|from|after)(?!\w)))'
 
 
+# The profile of the user is not a source. A model sometimes writes it beside a real mark: [1.3, profile].
+PROFILE = re.compile(r'\s*(?:the |saved |user )*profile\s*|\s*(?:ال)?ملف(?:ك|ه)?(?: (?:ال)?(?:شخصي|محفوظ|ضريبي))*\s*', re.I)
+
+
+def without_profile(m):
+    parts = [p for p in re.split('[,،;]', m[1]) if not PROFILE.fullmatch(p)]
+    return f"[{','.join(parts)}]" if parts else ''
+
+
 class Rejected(Exception):
     pass
 
@@ -95,6 +104,7 @@ def check(reply, sources, asked):
             found.append(int(n))
         return ''.join(f'[{n}]' for n in dict.fromkeys(found))
 
+    text = re.sub(r'\[([^\[\]]+)\]', without_profile, text)
     text = re.sub(r'\[([\d.,،; ]+)\]', mark, text)
     if action in ('answer', 'partial') and not cited:
         raise Rejected('an answer needs at least one mark such as [2.3]')

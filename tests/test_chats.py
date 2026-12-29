@@ -112,7 +112,7 @@ def test_amounts_and_law_numbers_are_not_hidden():
 
 def test_service_saves_the_turn_masks_it_and_offers_support(chats, monkeypatch):
     seen = []
-    monkeypatch.setattr(service, 'ask', lambda graph, question, history, as_of, config, egyptian: seen.append((question, history)) or result('decline'))
+    monkeypatch.setattr(service, 'ask', lambda graph, question, history, as_of, config, egyptian, profile: seen.append((question, history)) or result('decline'))
     saari, session = service.Assistant(chats, graph=object(), model=object()), chats.start('mona')
     first = saari.reply('mona', session, 'رقمي 01012345678 عليا ضريبة؟')
     saari.reply('mona', session, 'طب إمتى؟')

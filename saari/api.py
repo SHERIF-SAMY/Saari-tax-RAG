@@ -7,7 +7,7 @@ import threading
 import time
 from collections import deque
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Request
@@ -107,6 +107,32 @@ class Message(BaseModel):
     created_at: Time
     handoff: int | None
     support_answer: str | None
+    good: bool | None = Field(description='the opinion of the user about the answer')
+
+
+Short = Annotated[str, Field(min_length=1, max_length=80, pattern=r'\S'), AfterValidator(no_zero)]
+
+
+class Profile(BaseModel):
+    """Everything is optional. saari/profiles.py says which fields the model may read."""
+    use: bool = Field(True, description='let the answers use the activity, the sales and the registrations')
+    kind: Literal['person', 'company'] | None = None
+    activity: Short | None = None
+    sales: int | None = Field(None, ge=0, le=10 ** 12, description='EGP in a year')
+    simplified: bool | None = Field(None, description='has applied to join the system of law 6/2025')
+    vat: bool | None = None
+    office: Short | None = None
+    card_until: date | None = None
+    register_until: date | None = None
+    papers: list[Literal['identity', 'premises', 'register', 'card', 'authorization', 'contract', 'trade_card', 'syndicate']] = Field([], max_length=8)
+
+
+class Opinion(BaseModel):
+    good: bool | None
+
+
+class Password(BaseModel):
+    password: Annotated[str, Field(max_length=72)]
 
 
 class Handoff(BaseModel):
@@ -214,6 +240,22 @@ def create_app(assistant=None):
     def me(user: User) -> Me:
         return user
 
+    @app.post('/me/delete', status_code=204)
+    def forget(body: Password, user: User, users: Users_, request: Request):
+        """Delete the account with its chats and profile. The password is asked for again: this cannot be undone."""
+        entries(request.client.host)
+        if not users.knows(user['id'], body.password):
+            raise HTTPException(403, 'wrong password')
+        request.app.state.assistant.forget(user['id'])
+
+    @app.get('/profile')
+    def profile(user: User, request: Request) -> Profile:
+        return request.app.state.assistant.profiles.of(user['id'])
+
+    @app.put('/profile', status_code=204)
+    def save_profile(body: Profile, user: User, request: Request):
+        request.app.state.assistant.profiles.save(user['id'], body.model_dump())
+
     @app.post('/sessions', status_code=201)
     def start(user: User, chats: Chats_) -> dict[Literal['id'], str]:
         return {'id': chats.start(user['id'])}
@@ -240,6 +282,10 @@ def create_app(assistant=None):
     def hand_off(message: Id, user: User, request: Request) -> Handoff:
         """Call it only after the user agrees: a person will read the question and a summary of the chat."""
         return request.app.state.assistant.hand_off(user['id'], message)
+
+    @app.put('/messages/{message}/feedback', status_code=204)
+    def rate(message: Id, body: Opinion, user: User, chats: Chats_):
+        chats.rate(user['id'], message, body.good)
 
     @app.get('/support/tickets')
     def tickets(user: Staff, chats: Chats_) -> list[Ticket]:

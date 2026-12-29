@@ -37,10 +37,15 @@ def maybe_small_talk(question):
         and not any(part in w for part in TAX_PARTS for w in words)
 
 
-def reason(question, before=''):
+MINE = {w.translate(LETTERS) for w in 'نشاطي نشاطى مشروعي مشروعى محلي محلى شركتي شركتى منشأتي مبيعاتي متجري مكتبي مصنعي my our'.split()}
+
+
+def reason(question, before='', profile=''):
     """Why this question must be rewritten, or '' when its own words are enough."""
     if before:
         return 'follow-up'
+    if profile and words_of(question) & MINE:
+        return 'own business'  # the size of the business is in the profile, and the search needs it
     return 'everyday' if words_of(question) & EVERYDAY else ''
 
 
@@ -48,8 +53,8 @@ def own_words(question, before=''):
     return f'{before} {question}'.strip()
 
 
-def safe(queries, question, before=''):
+def safe(queries, question, before='', profile=''):
     """The queries to use. When there is none, or one has a number that the user did not say, the user's own words."""
     own = own_words(question, before)
     found = [q.strip() for q in queries if q.strip()][:2]
-    return [own] if not found or any(written(q) - said(own) for q in found) else found
+    return [own] if not found or any(written(q) - said(f'{own} {profile}') for q in found) else found

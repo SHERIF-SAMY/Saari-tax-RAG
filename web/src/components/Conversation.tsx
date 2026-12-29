@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useId, useState, useTransition } from "react";
-import { handOff } from "@/lib/actions";
+import { handOff, rate } from "@/lib/actions";
 import { day, layout, withCites } from "@/lib/answer";
 import { keepDraft } from "@/lib/draft";
 import type { Citation, Reply } from "@/lib/types";
@@ -80,6 +80,7 @@ function Answered({ reply, small }: { reply: Reply; small: boolean }) {
             </ol>
           </section>
         )}
+        {!small && reply.action !== "small_talk" && reply.action !== "unavailable" && <Opinion reply={reply} />}
         {!small && reply.action !== "small_talk" && <Support reply={reply} />}
       </div>
     </article>
@@ -107,6 +108,37 @@ function Source({ id, place, citation: c, open, onToggle }: { id: string; place:
         </div>
       )}
     </li>
+  );
+}
+
+function Opinion({ reply }: { reply: Reply }) {
+  const [good, setGood] = useState(reply.good);
+  const [failed, setFailed] = useState(false);
+  const [sending, start] = useTransition();
+  const choose = (value: boolean) =>
+    start(async () => {
+      const before = good;
+      const next = good === value ? null : value; // a second press takes the opinion back
+      setGood(next);
+      const saved = await rate(reply.id, next);
+      setFailed(!saved);
+      if (!saved) setGood(before);
+    });
+  return (
+    <div className={s.opinion} role="group" aria-label="رأيك في الإجابة">
+      <span>هل أفادتك الإجابة؟</span>
+      <button type="button" aria-pressed={good === true} disabled={sending} onClick={() => choose(true)}><Thumb />نعم</button>
+      <button type="button" aria-pressed={good === false} disabled={sending} onClick={() => choose(false)}><Thumb down />لا</button>
+      <span role="status">{failed ? "لم يُحفظ رأيك. حاول مرة أخرى." : good === null ? "" : "شكرا، حُفظ رأيك."}</span>
+    </div>
+  );
+}
+
+function Thumb({ down = false }: { down?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden style={down ? { transform: "scaleY(-1)" } : undefined}>
+      <path d="M7 11v9H4v-9zM7 11l4-8c1.7 0 2.6 1.2 2.3 2.8L12.700 9H18c1.400 0 2.300 1.200 2 2.500l-1.500 7c-.2.900-1 1.500-2 1.500H7" />
+    </svg>
   );
 }
 

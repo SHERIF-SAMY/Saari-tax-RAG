@@ -5,7 +5,7 @@ Every read and write names the user, so nobody reaches the session of someone el
 import re
 import uuid
 
-from sqlalchemy import JSON, Column, DateTime, ForeignKey, Integer, String, Table, Text, delete, insert, select, update
+from sqlalchemy import JSON, Boolean, Column, DateTime, ForeignKey, Integer, String, Table, Text, delete, insert, select, update
 from sqlalchemy.exc import IntegrityError
 
 from saari.config import settings
@@ -21,6 +21,8 @@ messages = Table('messages', tables, Column('id', Integer, primary_key=True),
 handoffs = Table('handoffs', tables, Column('id', Integer, primary_key=True),
                  Column('message_id', ForeignKey('messages.id'), nullable=False, unique=True), Column('answer', Text),
                  Column('created_at', DateTime(timezone=True), nullable=False), Column('answered_at', DateTime(timezone=True)), Column('summary', Text))
+feedback = Table('feedback', tables, Column('message_id', ForeignKey('messages.id'), primary_key=True), Column('good', Boolean, nullable=False),
+                 Column('created_at', DateTime(timezone=True), nullable=False))
 
 # A follow-up depends on real questions only, not on greetings or on a question that got no answer because the model was down.
 NOT_CONTEXT = ('small_talk', 'unavailable')
@@ -61,8 +63,8 @@ class Chats:
         """The whole session, oldest first, with the reply of customer service when there is one."""
         with self.engine.connect() as db:
             self._own(db, user, session)
-            found = select(messages, handoffs.c.id.label('handoff'), handoffs.c.answer.label('support_answer'), handoffs.c.summary) \
-                .outerjoin(handoffs).where(messages.c.session_id == session).order_by(messages.c.id)
+            found = select(messages, handoffs.c.id.label('handoff'), handoffs.c.answer.label('support_answer'), handoffs.c.summary, feedback.c.good) \
+                .outerjoin(handoffs).outerjoin(feedback, feedback.c.message_id == messages.c.id).where(messages.c.session_id == session).order_by(messages.c.id)
             return [dict(r._mapping) for r in db.execute(found)]
 
     def history(self, user, session):
@@ -84,9 +86,19 @@ class Chats:
         with self.engine.begin() as db:
             self._own(db, user, session)
             inside = select(messages.c.id).where(messages.c.session_id == session)
-            db.execute(delete(handoffs).where(handoffs.c.message_id.in_(inside)))
+            for table in (handoffs, feedback):
+                db.execute(delete(table).where(table.c.message_id.in_(inside)))
             db.execute(delete(messages).where(messages.c.session_id == session))
             db.execute(delete(sessions).where(sessions.c.id == session))
+
+    def rate(self, user, message, good):
+        """good: True, False, or None to take the opinion back."""
+        with self.engine.begin() as db:
+            session = db.scalar(select(messages.c.session_id).where(messages.c.id == message))
+            self._own(db, user, session)
+            db.execute(delete(feedback).where(feedback.c.message_id == message))
+            if good is not None:
+                db.execute(insert(feedback).values(message_id=message, good=good, created_at=now()))
 
     def until(self, user, message):
         """The session up to this message, as messages() gives it."""

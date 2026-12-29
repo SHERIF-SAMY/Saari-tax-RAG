@@ -153,3 +153,23 @@ def test_query_with_a_new_number_is_not_used():
     question = 'عايز أبيع أرض بـ 2 مليون'
     assert safe(['ضريبة التصرف في الأراضي'], question) == ['ضريبة التصرف في الأراضي']
     assert safe(['ضريبة أرض قيمتها 5 مليون'], question) == [question] and safe([], question) == [question]
+
+
+def test_a_profile_is_given_to_the_model_and_its_numbers_may_be_used():
+    reply = {**GOOD, 'answer': 'حوالي {calc1} جنيه [1.1].', 'calculations': [{'expression': '800000 * 2.5 / 100'}]}
+    model = FakeModel(reply)
+    out = graph.ask(graph.build(model), 'ما الضريبة المستحقة على المشروع الحالي وكيف تحسب؟', profile='- Sales in a year: 800000 EGP')
+    assert '20,000' in out['answer'] and '800000 EGP' in model.prompts[0]
+    without = FakeModel(reply, reply)
+    out = graph.ask(graph.build(without), 'ما الضريبة المستحقة على المشروع الحالي وكيف تحسب؟')
+    assert out['action'] == 'decline' and 'profile' not in without.prompts[0]
+
+
+def test_the_search_learns_the_size_of_the_business_from_the_profile(searched):
+    sales = '- Sales in a year: 800000 EGP'
+    assert reason('ما الضريبة المستحقة على نشاطي؟', '', sales) == 'own business' and not reason('ما الضريبة المستحقة على نشاطي؟')
+    query = 'ما ضريبة مشروع حجم أعماله السنوي 800,000 جنيه؟'
+    assert safe([query], 'هدفع كام؟', '', sales) == [query] and safe([query], 'هدفع كام؟') == ['هدفع كام؟']
+    model = FakeModel({'queries': [query]}, GOOD)
+    graph.build(model).invoke({'question': 'ما الضريبة المستحقة على نشاطي التجاري عن بيع بمبلغ 3 مليون جنيه؟', 'profile': sales})
+    assert searched == [[query]] and '800000 EGP' in model.prompts[0]

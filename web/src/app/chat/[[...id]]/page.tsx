@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id?: string[]
   const turns: Turn[] = messages.map((m) => ({
     key: `m${m.id}`,
     question: m.question,
-    reply: { id: m.id, action: m.action, answer: m.answer, citations: m.citations, ticket: m.handoff, supportAnswer: m.support_answer },
+    reply: { id: m.id, action: m.action, answer: m.answer, citations: m.citations, ticket: m.handoff, supportAnswer: m.support_answer, good: m.good },
   }));
   return <Chat key={id ?? "new"} id={id} name={me.name} sessions={sessions} first={turns} />;
 }

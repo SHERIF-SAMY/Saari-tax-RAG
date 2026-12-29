@@ -31,6 +31,7 @@ class State(TypedDict, total=False):
     question: str
     as_of: str | None                       # the date that the answer is for: today when it is not given
     egyptian: bool                          # the user chose Egyptian Arabic; the default is simple formal Arabic
+    profile: str                            # what the user saved about their business, or ''
     history: list[dict]                     # one {question, answer} for each earlier turn
     before: str                             # the user's last questions, one on each line, oldest first
     queries: list[str]
@@ -57,7 +58,7 @@ def gate(state):
 
 
 def question_road(state):
-    return 'rewrite' if reason(state['question'], state['before']) else 'search'
+    return 'rewrite' if reason(state['question'], state['before'], state.get('profile')) else 'search'
 
 
 def after_small_talk(state):
@@ -70,7 +71,7 @@ def retrieve(state):
 
 
 def verify(state):
-    said_by_user = f"{state['before']} {state['question']}"
+    said_by_user = f"{state['before']} {state['question']} {state.get('profile') or ''}"
     try:
         if state['reply'] is None:
             raise Rejected('the reply does not have the required form')
@@ -108,12 +109,12 @@ def build(model=None):
         return {'result': spare if not out.reply.strip() or written(out.reply) or len(out.reply) > 400 else {**spare, 'answer': out.reply.strip()}}
 
     def rewrite(state):
-        out = rewriter.invoke(rewrite_prompt(state['question'], state['before']))
+        out = rewriter.invoke(rewrite_prompt(state['question'], state['before'], state.get('profile')))
         found = out['parsed'].queries if out['parsed'] else []
-        return {'queries': safe(found, state['question'], state['before']), 'replies': [out['raw'].text]}
+        return {'queries': safe(found, state['question'], state['before'], state.get('profile') or ''), 'replies': [out['raw'].text]}
 
     def generate(state):
-        text = answer_prompt(state['question'], state['sources'], state['as_of'], state['before'], state.get('egyptian'))
+        text = answer_prompt(state['question'], state['sources'], state['as_of'], state['before'], state.get('egyptian'), state.get('profile'))
         if state['failures']:
             text += f"\n\n# Your last reply was rejected\n{state['failures'][-1]}\nWrite the whole reply again."
         out = writer.invoke(text)
@@ -138,10 +139,10 @@ def build(model=None):
     return graph.compile()
 
 
-def ask(graph, question, history=(), as_of=None, config=None, egyptian=False):
+def ask(graph, question, history=(), as_of=None, config=None, egyptian=False, profile=''):
     """What a user gets, also when the model is down. config: callbacks that record the run (saari/tracing.py). The evaluation calls the graph itself: a failure there must stop it."""
     try:
-        return graph.invoke({'question': question, 'history': list(history), 'as_of': as_of, 'egyptian': egyptian}, config)['result']
+        return graph.invoke({'question': question, 'history': list(history), 'as_of': as_of, 'egyptian': egyptian, 'profile': profile}, config)['result']
     except Exception as error:
         if not busy(error):
             raise
