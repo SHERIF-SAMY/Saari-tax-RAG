@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteChat, logout } from "@/lib/actions";
 import { takeDraft } from "@/lib/draft";
-import type { Session } from "@/lib/types";
+import type { Me, Session } from "@/lib/types";
 import { suggestionsOf, useChat, type Turn } from "@/lib/useChat";
 import { Conversation } from "./Conversation";
 import { Face, Logo } from "./Saari";
@@ -16,7 +16,7 @@ const SAMPLES = ["عندي محل، مبيعاته 600 ألف في السنة، 
 // Kept outside the component: a new chat gets its own address after the first answer, and the component starts again.
 let dialect = false;
 
-export function Chat({ id, name, sessions, first }: { id: string | null; name: string; sessions: Session[]; first: Turn[] }) {
+export function Chat({ id, name, role, sessions, first }: { id: string | null; name: string; role: Me["role"]; sessions: Session[]; first: Turn[] }) {
   const router = useRouter();
   const chat = useChat(first, id);
   const [text, setText] = useState("");
@@ -60,6 +60,8 @@ export function Chat({ id, name, sessions, first }: { id: string | null; name: s
           {sessions.map((c) => <Link key={c.id} href={`/chat/${c.id}`} aria-current={c.id === id ? "page" : undefined} dir="auto" onClick={() => setMenu(false)}>{c.title || "محادثة بدون سؤال"}</Link>)}
         </nav>
         <div className={s.account}>
+          {role === "support" && <Link href="/desk">أسئلة المستخدمين</Link>}
+          {role === "admin" && <Link href="/admin/team">الإدارة</Link>}
           <Link href="/profile">ملفي الضريبي</Link>
           <a href="https://sherif-samy.github.io/Saari-tax-RAG/">خريطة القوانين</a>
           <form action={logout}><button><bdi>{name}</bdi>، تسجيل الخروج</button></form>

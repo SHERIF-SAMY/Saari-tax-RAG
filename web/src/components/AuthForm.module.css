@@ -19,3 +19,4 @@
 .go { width: 100%; min-height: 58px; border-radius: 16px; font-size: 18px; }
 .other { text-align: center; color: var(--grey); }
 .other a { font-weight: 600; }
+.leave { margin-top: 12px; min-height: 44px; border: 0; background: none; color: #fff; text-decoration: underline; }

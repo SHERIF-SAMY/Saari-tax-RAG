@@ -30,6 +30,7 @@
 .consent h3 { font: 700 18px/1.7 var(--text), sans-serif; }
 .consent > div { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
 .sent, .staff { padding: 14px 20px; border-radius: 16px; background: var(--pale); }
+.staff p { white-space: pre-line; }
 .failed { color: var(--error); font-weight: 600; }
 .problem { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fdf0e7; }
 .list[data-small] .problem { padding: 12px 14px; }

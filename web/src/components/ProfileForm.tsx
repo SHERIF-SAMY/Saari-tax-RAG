@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { deleteAccount, saveProfile } from "@/lib/actions";
 import { PAPERS } from "@/lib/profile";
@@ -62,7 +63,7 @@ export function ProfileForm({ profile: p }: { profile: Profile }) {
 function DeleteAccount() {
   const [open, setOpen] = useState(false);
   const [result, remove, removing] = useActionState(deleteAccount, undefined);
-  if (!open) return <section className={s.danger}><button type="button" className="plain" onClick={() => setOpen(true)}>احذف حسابي وبياناتي</button></section>;
+  if (!open) return <section className={s.danger}><Link href="/password" className="plain">غيّر كلمة المرور</Link> <button type="button" className="plain" onClick={() => setOpen(true)}>احذف حسابي وبياناتي</button></section>;
   return (
     <section className={s.danger}>
       <h2>حذف الحساب</h2>

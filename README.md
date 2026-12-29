@@ -175,6 +175,8 @@ When the user asks for a person, the employee gets the question and a short summ
 
 Each user has sessions, and each session keeps its own history. When Saari declines or the model is down, the user can send the question to customer service, and the reply appears in the same session. National ids, mobile numbers and emails are hidden before a question is stored or sent to the model.
 
+Customer service can be several people, and nobody picks from a shared list. A question goes by itself to the available employee with the fewest open questions, and on a tie to the one who has waited longest. An employee holds five at most, then the questions wait in order. One that is not opened within 10 minutes moves to a colleague who is free, and so do the questions of an employee whose screen has been closed for 30 minutes. All these numbers are in `saari/config.py`. Each change takes a lock in the database first, so questions that arrive at the same moment are dealt one after the other; a test sends 16 at once.
+
 ## Code
 
 | Path | What it holds |
@@ -185,9 +187,11 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | `saari/retrieval/` | embeddings, reranker, BM25 baseline, the whole search |
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
+| `saari/desk.py` | shares the questions between the employees who are free |
+| `saari/team.py` | what the admin does with the employees, and the log of it |
 | `saari/api.py`, `saari/users.py` | web API, accounts and roles |
 | `saari/profiles.py` | what users save about their business, and which part the model may read |
-| `web/` | the site: landing page, sign in, chat, tax profile (Next.js) |
+| `web/` | the site: landing page, sign in, chat, tax profile, customer service, admin (Next.js) |
 | `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
@@ -202,8 +206,8 @@ python -m saari.corpus.releases publish ID   # path A: answers use it from the n
 python -m scripts.law_map             # path A: rebuild the map of the laws
 python -m saari                        # chat in the terminal (--sessions lists old chats)
 python -m saari.api                    # web API, documented at http://127.0.0.1:8000/docs
-python -m saari.users NAME support     # let a registered user answer tickets
-python -m saari.support                # questions sent to customer service
+python -m saari.users admin NAME       # make the one admin account, or give it a new password; it asks for the password
+python -m saari.support                # answer tickets from the server's terminal instead
 python -m evaluation.measure_search    # measure the search
 python -m pytest                       # run the tests
 ```
@@ -226,7 +230,9 @@ Each chunk is one row: its text, its article and its vector. pgvector does the s
 
 ### API
 
-A login returns a random token, sent as `Authorization: Bearer ...`. The database keeps only its hash, and passwords are hashed with bcrypt. A user reaches only their own sessions, and tickets are open only to the `support` and `admin` roles, which are given on the server and never through the API.
+A login returns a random token, sent as `Authorization: Bearer ...`. The database keeps only its hash, and passwords are hashed with bcrypt. A user reaches only their own sessions, and tickets are open only to employees.
+
+There is one admin. The account is made by a command on the server, never through the API, and the database itself refuses a second one. The admin adds the employees at `/admin/team`: each gets a password that is shown once and opens nothing until the employee has chosen another, so the admin cannot sign in as an employee unnoticed. A stopped employee is out at once, the open questions go to the colleagues, and the answers stay. Every step is kept in a log.
 
 A user can save a tax profile: activity, yearly sales, registrations, and the dates and papers to prepare. Every field is optional. Only the activity, the sales and the registrations go to the model, only while the user allows it, and registration numbers are not asked for because no answer needs them. Without a profile the prompts are exactly the ones that were measured. Users can rate an answer, and can delete their account with everything in it after typing the password again.
 
@@ -256,13 +262,23 @@ The browser talks only to Next.js, and Next.js talks to the API. The login token
 - [x] API with login, roles, limits and optional Langfuse traces
 - [x] Web interface: landing page, sign in, chat
 - [x] Tax profile, and feedback on answers
-- [ ] Web interface: customer service and admin screens
+- [x] Customer service screen, with questions shared between employees
+- [x] One admin account, and the team page
+- [ ] Admin: upload, review and publish a law, and the dashboard
 - [ ] Deployment
 - [ ] Monitoring
 
 ## Disclaimer
 
 Independent project, not affiliated with the Egyptian Tax Authority. Nothing here is legal or tax advice.
+
+
+## Run
+# add admin account:
+Set-Location "$HOME\Desktop\Sherif_AiEngineer_career\tax-rag"; & "$HOME\miniconda3\python.exe" -m saari.users admin saari-admin
+
+# run project
+Set-Location "$HOME\Desktop\Sherif_AiEngineer_career\tax-rag"; $env:SAARI_PORT=8001; $env:SAARI_TIMEOUT=60; & "$HOME\miniconda3\python.exe" -m saari.api
 
 ## Author
 

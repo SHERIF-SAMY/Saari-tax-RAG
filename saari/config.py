@@ -34,6 +34,11 @@ class Settings(BaseSettings):
     questions_per_minute: int = 5  # of one user: the search handles one question at a time
     questions_per_day: int = 50
 
+    desk_limit: int = 5           # open questions of one employee; the next ones wait
+    desk_open_minutes: int = 10   # a question that is not opened by then goes to a free colleague
+    desk_seen_minutes: int = 3    # without news from the screen for this long, the employee gets no new question
+    desk_gone_minutes: int = 30   # and after this long, a colleague also gets the opened ones
+
     langfuse_public_key: str = Field('', validation_alias='LANGFUSE_PUBLIC_KEY')  # no keys, no traces
     langfuse_secret_key: SecretStr = Field(SecretStr(''), validation_alias='LANGFUSE_SECRET_KEY')
     langfuse_url: str = Field('https://cloud.langfuse.com', validation_alias='LANGFUSE_BASE_URL')

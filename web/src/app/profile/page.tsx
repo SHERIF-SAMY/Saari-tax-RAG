@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "ملفي الضريبي" };
 export default async function Page() {
   const profile = await api<Profile>("/profile").catch((error) => {
     if (error instanceof ApiError && error.status === 401) redirect("/login");
+    if (error instanceof ApiError && error.status === 403) redirect("/password"); // the password from the admin is not changed yet
     throw error;
   });
   const warnings = [

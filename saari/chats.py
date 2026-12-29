@@ -21,6 +21,10 @@ messages = Table('messages', tables, Column('id', Integer, primary_key=True),
 handoffs = Table('handoffs', tables, Column('id', Integer, primary_key=True),
                  Column('message_id', ForeignKey('messages.id'), nullable=False, unique=True), Column('answer', Text),
                  Column('created_at', DateTime(timezone=True), nullable=False), Column('answered_at', DateTime(timezone=True)), Column('summary', Text))
+# Which employee has the question: saari/desk.py fills it. A row stays after the answer and says who wrote it.
+assignments = Table('assignments', tables, Column('handoff_id', ForeignKey('handoffs.id'), primary_key=True), Column('user_id', String(36), nullable=False, index=True),
+                    Column('given_at', DateTime(timezone=True), nullable=False), Column('opened_at', DateTime(timezone=True)))
+turns = Table('desk_lock', tables, Column('id', Integer, primary_key=True), Column('count', Integer, nullable=False))  # one row
 feedback = Table('feedback', tables, Column('message_id', ForeignKey('messages.id'), primary_key=True), Column('good', Boolean, nullable=False),
                  Column('created_at', DateTime(timezone=True), nullable=False))
 
@@ -34,6 +38,11 @@ def mask(text):
     for m in reversed(list(PRIVATE.finditer(text.translate(DIGITS)))):  # translate keeps every position
         text = text[:m.start()] + '[***]' + text[m.end():]
     return text
+
+
+def take_turn(db):
+    """Wait until no other transaction changes who has which question. Changing the row locks it until the end, in PostgreSQL and in SQLite."""
+    db.execute(update(turns).values(count=turns.c.count + 1))
 
 
 class NotFound(Exception):
@@ -85,7 +94,9 @@ class Chats:
     def delete(self, user, session):
         with self.engine.begin() as db:
             self._own(db, user, session)
+            take_turn(db)
             inside = select(messages.c.id).where(messages.c.session_id == session)
+            db.execute(delete(assignments).where(assignments.c.handoff_id.in_(select(handoffs.c.id).where(handoffs.c.message_id.in_(inside)))))
             for table in (handoffs, feedback):
                 db.execute(delete(table).where(table.c.message_id.in_(inside)))
             db.execute(delete(messages).where(messages.c.session_id == session))
@@ -121,7 +132,7 @@ class Chats:
             except IntegrityError:  # already sent, maybe a moment ago by a double click
                 return db.scalar(select(handoffs.c.id).where(handoffs.c.message_id == message))
 
-    # For customer service only: these two see the questions of all users, so an API must check the role first.
+    # For the terminal of the server only: these two see the questions of all users. Employees use desk.py, which shows them their own.
     def open_handoffs(self):
         with self.engine.connect() as db:
             found = select(handoffs.c.id, messages.c.question, messages.c.action, messages.c.session_id, handoffs.c.summary, handoffs.c.created_at) \

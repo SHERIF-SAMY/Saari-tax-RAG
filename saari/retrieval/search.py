@@ -9,6 +9,7 @@ from saari.corpus.links import Links
 from saari.corpus.store import with_context
 from saari.corpus.versions import status
 from saari.database import main
+from saari.retrieval.bm25 import BM25
 from saari.retrieval.embeddings import vectors
 from saari.retrieval.reranker import rerank
 
@@ -40,6 +41,23 @@ def search(queries, as_of, laws=None):
     order = list(dict.fromkeys(u for same_place in zip(*orders) for u in same_place))  # queries take turns
     best = order[:settings.top]
     return best + links.expand(best, as_of, order, settings.linked)
+
+
+@lru_cache(maxsize=2)
+def words_of_release(release):
+    chunks = of_release(release)[0]
+    return chunks, BM25([f"{c['cite']}\n{with_context(c)}" for c in chunks])
+
+
+def lookup(query, laws=None, limit=6):
+    """The laws for an employee who types words or an article number. Keywords only: it is instant, and no user waits behind it for the models."""
+    chunks, index = words_of_release((laws or corpus())[4])
+    scores = index.scores(query)
+    best = sorted((i for i, s in enumerate(scores) if s > 0), key=scores.__getitem__, reverse=True)
+    first = {}
+    for i in best:
+        first.setdefault(chunks[i]['unit'], chunks[i])
+    return [{k: c[k] for k in ('cite', 'pages', 'effective', 'text')} for c in list(first.values())[:limit]]
 
 
 def sentences(text):

@@ -5,7 +5,8 @@ from saari.answering.graph import ask, build
 from saari.answering.model import chat_model
 from saari.answering.prompts import NOTICE, in_language
 from saari.answering.summary import summarize
-from saari.chats import Chats, feedback, handoffs, mask, messages, sessions
+from saari.chats import Chats, assignments, feedback, handoffs, mask, messages, sessions, take_turn
+from saari.desk import Desk
 from saari.profiles import Profiles, facts, profiles
 from saari.tracing import trace
 from saari.users import tokens, users
@@ -17,7 +18,7 @@ class Assistant:
     def __init__(self, chats=None, graph=None, model=None):
         self.chats, self.model = chats or Chats(), model or chat_model()
         self.graph = graph or build(self.model)
-        self.profiles = Profiles(self.chats.engine)
+        self.profiles, self.desk = Profiles(self.chats.engine), Desk(self.chats.engine)
 
     def reply(self, user, session, question, as_of=None, egyptian=False):
         """The result of the graph, with the id of the saved message, the notice to show under it and whether to offer customer service."""
@@ -32,6 +33,7 @@ class Assistant:
         turns = self.chats.until(user, message)
         if not turns[-1]['handoff']:
             self.chats.hand_off(user, message, summarize(self.model, turns))
+            self.desk.deal()
             turns = self.chats.until(user, message)
         return {'ticket': turns[-1]['handoff'], 'summary': turns[-1]['summary'] or ''}
 
@@ -40,6 +42,8 @@ class Assistant:
         chats = select(sessions.c.id).where(sessions.c.user_id == user)
         asked = select(messages.c.id).where(messages.c.session_id.in_(chats))
         with self.chats.engine.begin() as db:
+            take_turn(db)
+            db.execute(delete(assignments).where(assignments.c.handoff_id.in_(select(handoffs.c.id).where(handoffs.c.message_id.in_(asked)))))
             for table in (handoffs, feedback):
                 db.execute(delete(table).where(table.c.message_id.in_(asked)))
             db.execute(delete(messages).where(messages.c.session_id.in_(chats)))

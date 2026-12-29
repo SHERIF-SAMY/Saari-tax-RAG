@@ -1,9 +1,11 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api, ApiError, COOKIE } from "./api";
 import { read } from "./profile";
+import type { DeskView, FirstLogin, Law, Me } from "./types";
 
 export type FormState = { error: string; name: string } | undefined;
 
@@ -22,7 +24,13 @@ async function enter(path: string, form: FormData, errors: Record<number, string
     const status = error instanceof ApiError ? error.status : 500;
     return { name, error: errors[status] ?? "الخدمة غير متاحة الآن. حاول بعد قليل." };
   }
-  redirect("/chat");
+  const me = await api<Me>("/me").catch(() => null);
+  redirect(home(me));
+}
+
+function home(me: Me | null) {
+  if (me?.temporary) return "/password";
+  return me?.role === "admin" ? "/admin/team" : me?.role === "support" ? "/desk" : "/chat";
 }
 
 const WAIT = "محاولات كثيرة من جهازك. انتظر ربع ساعة ثم حاول.";
@@ -39,6 +47,19 @@ export async function register(_: FormState, form: FormData) {
     422: "الاسم من 3 إلى 40 حرفا بدون مسافات، وكلمة المرور 8 أحرف على الأقل.",
     429: "أُنشئت حسابات كثيرة من جهازك. حاول بعد ساعة.",
   });
+}
+
+export async function changePassword(_: string | undefined, form: FormData): Promise<string | undefined> {
+  const [password, next, again] = ["password", "new", "again"].map((key) => String(form.get(key) ?? ""));
+  if (next !== again) return "الكلمتان الجديدتان غير متطابقتين.";
+  try {
+    await api("/me/password", { method: "POST", body: { password, new: next } });
+  } catch (error) {
+    const status = error instanceof ApiError ? error.status : 500;
+    if (status === 401) redirect("/login");
+    return { 403: "كلمة المرور الحالية غير صحيحة.", 409: "اختر كلمة مختلفة عن الحالية.", 422: "كلمة المرور الجديدة 8 أحرف على الأقل، وليست طويلة جدا.", 429: WAIT }[status] ?? "لم تتغير كلمة المرور. حاول بعد قليل.";
+  }
+  redirect(home(await api<Me>("/me").catch(() => null)));
 }
 
 export async function logout() {
@@ -67,6 +88,45 @@ export async function rate(message: number, good: boolean | null) {
   }
 }
 
+/** 204, or the status that says why not. */
+async function onTicket(ticket: number, what: "open" | "pass" | "answer", body?: unknown) {
+  try {
+    await api(`/support/tickets/${Number(ticket)}/${what}`, { method: "POST", body });
+    return 204;
+  } catch (error) {
+    return error instanceof ApiError ? error.status : 500;
+  }
+}
+
+export const openTicket = async (ticket: number) => (await onTicket(ticket, "open")) === 204;
+export const passTicket = async (ticket: number) => onTicket(ticket, "pass");
+export const answerTicket = async (ticket: number, answer: string) => onTicket(ticket, "answer", { answer });
+
+export async function setAvailable(available: boolean) {
+  return api<DeskView>("/support/desk", { method: "PUT", body: { available } }).catch(() => null);
+}
+
+export async function searchLaws(query: string) {
+  return api<Law[]>(`/support/laws?q=${encodeURIComponent(query)}`).catch(() => null);
+}
+
+/** The work of the admin. A text is the reason why it did not happen. */
+async function manage<T>(path: string, method: string, body?: unknown): Promise<T | string> {
+  try {
+    const result = await api<T>(`/admin/team${path}`, { method, body });
+    revalidatePath("/admin/team");
+    return result;
+  } catch (error) {
+    const status = error instanceof ApiError ? error.status : 500;
+    if (status === 401) redirect("/login");
+    return { 409: "هذا الاسم مستخدم. اختر اسما آخر.", 422: "الاسم من 3 إلى 40 حرفا بدون مسافات.", 404: "لم يعد هذا الموظف موجودا." }[status] ?? "لم يتم ذلك. حاول بعد قليل.";
+  }
+}
+
+export const addEmployee = async (name: string) => manage<FirstLogin>("", "POST", { name: name.trim() });
+export const newPassword = async (id: string) => manage<FirstLogin>(`/${encodeURIComponent(id)}/password`, "POST");
+export const setActive = async (id: string, active: boolean) => (await manage<undefined>(`/${encodeURIComponent(id)}`, "PUT", { active: Boolean(active) })) ?? "";
+
 export type Saved = { ok: boolean; text: string } | undefined;
 
 export async function saveProfile(_: Saved, form: FormData): Promise<Saved> {
@@ -88,7 +148,7 @@ export async function deleteAccount(_: Saved, form: FormData): Promise<Saved> {
   } catch (error) {
     const status = error instanceof ApiError ? error.status : 500;
     if (status === 401) redirect("/login");
-    return { ok: false, text: status === 403 || status === 422 ? "كلمة المرور غير صحيحة." : status === 429 ? WAIT : "لم يُحذف الحساب. حاول بعد قليل." };
+    return { ok: false, text: status === 403 || status === 422 ? "كلمة المرور غير صحيحة." : status === 429 ? WAIT : status === 409 ? "حسابات العمل لا تُحذف من هنا. توقفها الإدارة." : "لم يُحذف الحساب. حاول بعد قليل." };
   }
   (await cookies()).delete(COOKIE);
   redirect("/");
