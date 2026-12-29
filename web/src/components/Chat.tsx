@@ -13,11 +13,14 @@ import s from "./Chat.module.css";
 
 const SAMPLES = ["عندي محل، مبيعاته 600 ألف في السنة، هدفع كام؟", "بعت شقة ورثتها، عليا ضريبة؟", "How long is a temporary tax card valid?"];
 
+// Kept outside the component: a new chat gets its own address after the first answer, and the component starts again.
+let dialect = false;
+
 export function Chat({ id, name, sessions, first }: { id: string | null; name: string; sessions: Session[]; first: Turn[] }) {
   const router = useRouter();
   const chat = useChat(first, id);
   const [text, setText] = useState("");
-  const [egyptian, setEgyptian] = useState(false);
+  const [egyptian, setEgyptian] = useState(dialect);
   const [menu, setMenu] = useState(false);
   const started = useRef(false);
   const { turns, waiting } = chat;
@@ -95,7 +98,7 @@ export function Chat({ id, name, sessions, first }: { id: string | null; name: s
             </form>
             <div className={s.below}>
               <span>إجابات استرشادية، وليست رأيا رسميا أو ملزما.</span>
-              <label><input type="checkbox" checked={egyptian} onChange={(e) => setEgyptian(e.target.checked)} />الرد بالعامية</label>
+              <label><input type="checkbox" checked={egyptian} onChange={(e) => setEgyptian((dialect = e.target.checked))} />الرد بالعامية</label>
             </div>
           </div>
         </div>
