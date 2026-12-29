@@ -19,6 +19,7 @@ from saari.database import main, tables
 from saari.text import now
 
 ROLES = ('user', 'support', 'admin')
+STAFF = ('support', 'admin')
 users = Table('users', tables, Column('id', String(36), primary_key=True), Column('name', String(40), nullable=False, unique=True),
               Column('password', String(60), nullable=False), Column('role', String(10), nullable=False),
               Column('created_at', DateTime(timezone=True), nullable=False))

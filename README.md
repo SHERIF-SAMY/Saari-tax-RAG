@@ -175,6 +175,8 @@ When the user asks for a person, the employee gets the question and a short summ
 
 Each user has sessions, and each session keeps its own history. When Saari declines or the model is down, the user can send the question to customer service, and the reply appears in the same session. National ids, mobile numbers and emails are hidden before a question is stored or sent to the model.
 
+Customer service can be several people, and nobody picks from a shared list. A question goes by itself to the available employee with the fewest open questions, and on a tie to the one who has waited longest. An employee holds five at most, then the questions wait in order. One that is not opened within 10 minutes moves to a colleague who is free, and so do the questions of an employee whose screen has been closed for 30 minutes. All these numbers are in `saari/config.py`. Each change takes a lock in the database first, so questions that arrive at the same moment are dealt one after the other; a test sends 16 at once.
+
 ## Code
 
 | Path | What it holds |
@@ -185,9 +187,10 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | `saari/retrieval/` | embeddings, reranker, BM25 baseline, the whole search |
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
+| `saari/desk.py` | shares the questions between the employees who are free |
 | `saari/api.py`, `saari/users.py` | web API, accounts and roles |
 | `saari/profiles.py` | what users save about their business, and which part the model may read |
-| `web/` | the site: landing page, sign in, chat, tax profile (Next.js) |
+| `web/` | the site: landing page, sign in, chat, tax profile, customer service (Next.js) |
 | `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
@@ -202,8 +205,8 @@ python -m saari.corpus.releases publish ID   # path A: answers use it from the n
 python -m scripts.law_map             # path A: rebuild the map of the laws
 python -m saari                        # chat in the terminal (--sessions lists old chats)
 python -m saari.api                    # web API, documented at http://127.0.0.1:8000/docs
-python -m saari.users NAME support     # let a registered user answer tickets
-python -m saari.support                # questions sent to customer service
+python -m saari.users NAME support     # make a registered user an employee, who then works at /desk
+python -m saari.support                # answer tickets from the server's terminal instead
 python -m evaluation.measure_search    # measure the search
 python -m pytest                       # run the tests
 ```
@@ -256,7 +259,8 @@ The browser talks only to Next.js, and Next.js talks to the API. The login token
 - [x] API with login, roles, limits and optional Langfuse traces
 - [x] Web interface: landing page, sign in, chat
 - [x] Tax profile, and feedback on answers
-- [ ] Web interface: customer service and admin screens
+- [x] Customer service screen, with questions shared between employees
+- [ ] Admin screens
 - [ ] Deployment
 - [ ] Monitoring
 

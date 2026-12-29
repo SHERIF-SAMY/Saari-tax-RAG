@@ -120,11 +120,30 @@ def test_only_customer_service_sees_tickets(api, monkeypatch):
     sent = api.post('/messages/1/handoff', headers=mona).json()
     ticket = sent['ticket']
     answer = lambda who: api.post(f'/support/tickets/{ticket}/answer', json={'answer': 'رد الموظف'}, headers=who).status_code
-    assert api.get('/support/tickets', headers=desk).status_code == 403 and answer(mona) == 403
+    assert api.get('/support/desk', headers=desk).status_code == 403 and answer(mona) == 403
     assert Users(api.engine).set_role('Desk', 'support')  # the same token works at once
-    assert [(t['question'], t['summary']) for t in api.get('/support/tickets', headers=desk).json()] == [('ضريبة مرتبي؟', sent['summary'])]
+    away = api.get('/support/desk', headers=desk).json()
+    assert (away['available'], away['waiting'], away['tickets']) == (False, 1, []) and answer(desk) == 404
+    mine = api.put('/support/desk', json={'available': True}, headers=desk).json()
+    assert mine['waiting'] == 0 and mine['tickets'] == [{'id': ticket, 'question': 'ضريبة مرتبي؟', 'summary': sent['summary'], 'action': 'decline',
+                                                        'reply': 'رد', 'waited': 0, 'opened': False}]
+    assert api.post(f'/support/tickets/{ticket}/open', headers=desk).status_code == 204
+    assert api.post(f'/support/tickets/{ticket}/pass', headers=desk).status_code == 409, 'nobody else is there'
     assert answer(desk) == 204 and answer(desk) == 404
     assert api.get(f'/sessions/{session}', headers=mona).json()[0]['support_answer'] == 'رد الموظف'
+    assert [a['answer'] for a in api.get('/support/answered', headers=desk).json()] == ['رد الموظف']
+
+
+def test_an_employee_who_deletes_the_account_gives_the_questions_back(api, monkeypatch):
+    monkeypatch.setattr('saari.service.summarize', lambda model, turns: 'ملخص')
+    mona, desk, other = join(api, 'mona'), join(api, 'desk'), join(api, 'other')
+    for name, who in (('desk', desk), ('other', other)):
+        Users(api.engine).set_role(name, 'support')
+    api.put('/support/desk', json={'available': True}, headers=desk)
+    ask(api, mona, 'ضريبة مرتبي؟')
+    ticket = api.post('/messages/1/handoff', headers=mona).json()['ticket']
+    assert api.post('/me/delete', json={'password': 'long enough'}, headers=desk).status_code == 204
+    assert [t['id'] for t in api.put('/support/desk', json={'available': True}, headers=other).json()['tickets']] == [ticket]
 
 
 def test_limits(api):

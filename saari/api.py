@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Path, Request
+from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AfterValidator, BaseModel, Field
@@ -18,7 +18,8 @@ from pydantic import AfterValidator, BaseModel, Field
 from saari import tracing
 from saari.chats import NotFound
 from saari.config import settings
-from saari.users import NameTaken, Users
+from saari.retrieval.search import lookup
+from saari.users import STAFF, NameTaken, Users
 
 # SQLite forgets the time zone, PostgreSQL does not. All times are saved in UTC, so say it: a browser would read them as local time.
 Time = Annotated[datetime, AfterValidator(lambda t: t if t.tzinfo else t.replace(tzinfo=timezone.utc))]
@@ -145,7 +146,34 @@ class Ticket(BaseModel):
     question: str
     summary: str | None
     action: str
-    created_at: Time
+    reply: str = Field(description='what Saari answered')
+    waited: int = Field(description='minutes')
+    opened: bool
+
+
+class DeskView(BaseModel):
+    available: bool
+    limit: int
+    waiting: int = Field(description='questions that no employee has yet')
+    tickets: list[Ticket]
+
+
+class Status(BaseModel):
+    available: bool
+
+
+class Answered(BaseModel):
+    id: int
+    question: str
+    answer: str
+    answered_at: Time
+
+
+class Law(BaseModel):
+    cite: str
+    pages: list[int]
+    effective: str | None
+    text: str
 
 
 class SupportAnswer(BaseModel):
@@ -188,6 +216,9 @@ def create_app(assistant=None):
     def chats(request: Request):
         return request.app.state.assistant.chats
 
+    def desks(request: Request):
+        return request.app.state.assistant.desk
+
     def users(request: Request):
         return request.app.state.users
 
@@ -201,11 +232,11 @@ def create_app(assistant=None):
         return user
 
     def staff(user: Annotated[dict, Depends(who)]):
-        if user['role'] not in ('support', 'admin'):
+        if user['role'] not in STAFF:
             raise HTTPException(403, 'for customer service only')
         return user
 
-    User, Staff, Chats_, Users_ = (Annotated[t, Depends(f)] for t, f in ((dict, who), (dict, staff), (object, chats), (Users, users)))
+    User, Staff, Chats_, Desk_, Users_ = (Annotated[t, Depends(f)] for t, f in ((dict, who), (dict, staff), (object, chats), (object, desks), (Users, users)))
 
     @app.exception_handler(NotFound)
     def not_found(request, error):
@@ -287,13 +318,35 @@ def create_app(assistant=None):
     def rate(message: Id, body: Opinion, user: User, chats: Chats_):
         chats.rate(user['id'], message, body.good)
 
-    @app.get('/support/tickets')
-    def tickets(user: Staff, chats: Chats_) -> list[Ticket]:
-        return chats.open_handoffs()
+    @app.get('/support/desk')
+    def desk(user: Staff, desk: Desk_) -> DeskView:
+        """The questions of this employee only. The screen asks again every few seconds, which also says that somebody is there."""
+        return desk.view(user['id'])
+
+    @app.put('/support/desk')
+    def set_status(body: Status, user: Staff, desk: Desk_) -> DeskView:
+        return desk.view(user['id'], body.available)
+
+    @app.post('/support/tickets/{ticket}/open', status_code=204)
+    def open_ticket(ticket: Id, user: Staff, desk: Desk_):
+        desk.open(user['id'], ticket)
+
+    @app.post('/support/tickets/{ticket}/pass', status_code=204)
+    def pass_ticket(ticket: Id, user: Staff, desk: Desk_):
+        if not desk.pass_on(user['id'], ticket):
+            raise HTTPException(409, 'no colleague is free')
 
     @app.post('/support/tickets/{ticket}/answer', status_code=204)
-    def answer_ticket(ticket: Id, body: SupportAnswer, user: Staff, chats: Chats_):
-        chats.answer_handoff(ticket, body.answer)
+    def answer_ticket(ticket: Id, body: SupportAnswer, user: Staff, desk: Desk_):
+        desk.answer(user['id'], ticket, body.answer)
+
+    @app.get('/support/answered')
+    def answered(user: Staff, desk: Desk_) -> list[Answered]:
+        return desk.answered(user['id'])
+
+    @app.get('/support/laws')
+    def laws(user: Staff, q: Annotated[str, Query(min_length=2, max_length=200)]) -> list[Law]:
+        return lookup(q)
 
     return app
 

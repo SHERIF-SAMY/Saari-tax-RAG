@@ -23,3 +23,10 @@ export type Profile = {
   register_until: string | null;
   papers: Paper[];
 };
+
+export type Me = { name: string; role: "user" | "support" | "admin" };
+/** A question that an employee holds. See saari/desk.py. */
+export type Ticket = { id: number; question: string; summary: string | null; action: Action; reply: string; waited: number; opened: boolean };
+export type DeskView = { available: boolean; limit: number; waiting: number; tickets: Ticket[] };
+export type Answered = { id: number; question: string; answer: string; answered_at: string };
+export type Law = { cite: string; pages: number[]; effective: string | null; text: string };

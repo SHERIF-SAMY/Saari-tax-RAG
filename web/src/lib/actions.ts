@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { api, ApiError, COOKIE } from "./api";
 import { read } from "./profile";
+import type { DeskView, Law, Me } from "./types";
 
 export type FormState = { error: string; name: string } | undefined;
 
@@ -22,7 +23,8 @@ async function enter(path: string, form: FormData, errors: Record<number, string
     const status = error instanceof ApiError ? error.status : 500;
     return { name, error: errors[status] ?? "الخدمة غير متاحة الآن. حاول بعد قليل." };
   }
-  redirect("/chat");
+  const me = await api<Me>("/me").catch(() => null);
+  redirect(me?.role === "support" ? "/desk" : "/chat");
 }
 
 const WAIT = "محاولات كثيرة من جهازك. انتظر ربع ساعة ثم حاول.";
@@ -65,6 +67,28 @@ export async function rate(message: number, good: boolean | null) {
   } catch {
     return false;
   }
+}
+
+/** 204, or the status that says why not. */
+async function onTicket(ticket: number, what: "open" | "pass" | "answer", body?: unknown) {
+  try {
+    await api(`/support/tickets/${Number(ticket)}/${what}`, { method: "POST", body });
+    return 204;
+  } catch (error) {
+    return error instanceof ApiError ? error.status : 500;
+  }
+}
+
+export const openTicket = async (ticket: number) => (await onTicket(ticket, "open")) === 204;
+export const passTicket = async (ticket: number) => onTicket(ticket, "pass");
+export const answerTicket = async (ticket: number, answer: string) => onTicket(ticket, "answer", { answer });
+
+export async function setAvailable(available: boolean) {
+  return api<DeskView>("/support/desk", { method: "PUT", body: { available } }).catch(() => null);
+}
+
+export async function searchLaws(query: string) {
+  return api<Law[]>(`/support/laws?q=${encodeURIComponent(query)}`).catch(() => null);
 }
 
 export type Saved = { ok: boolean; text: string } | undefined;
