@@ -19,7 +19,8 @@ from saari import tracing
 from saari.chats import NotFound
 from saari.config import settings
 from saari.retrieval.search import lookup
-from saari.users import STAFF, NameTaken, Users
+from saari.team import Team
+from saari.users import NAME, NameTaken, Users
 
 # SQLite forgets the time zone, PostgreSQL does not. All times are saved in UTC, so say it: a browser would read them as local time.
 Time = Annotated[datetime, AfterValidator(lambda t: t if t.tzinfo else t.replace(tzinfo=timezone.utc))]
@@ -38,9 +39,12 @@ def short_enough(password):
     return password
 
 
+NewPassword = Annotated[str, Field(min_length=8), AfterValidator(no_zero), AfterValidator(short_enough)]
+
+
 class Account(BaseModel):
-    name: str = Field(pattern=r'^[\w.-]{3,40}$')
-    password: Annotated[str, Field(min_length=8), AfterValidator(no_zero), AfterValidator(short_enough)]
+    name: str = Field(pattern=NAME)
+    password: NewPassword
 
 
 class Token(BaseModel):
@@ -50,7 +54,8 @@ class Token(BaseModel):
 class Me(BaseModel):
     id: str
     name: str
-    role: str
+    role: Literal['user', 'support', 'admin']
+    temporary: bool = Field(description='the password came from the admin: nothing else works before it is changed')
 
 
 class Session(BaseModel):
@@ -136,6 +141,10 @@ class Password(BaseModel):
     password: Annotated[str, Field(max_length=72)]
 
 
+class Change(Password):
+    new: NewPassword
+
+
 class Handoff(BaseModel):
     ticket: int
     summary: str
@@ -176,6 +185,44 @@ class Law(BaseModel):
     text: str
 
 
+class NewEmployee(BaseModel):
+    name: str = Field(pattern=NAME)
+
+
+class FirstLogin(BaseModel):
+    name: str
+    password: str = Field(description='shown this one time')
+
+
+class Active(BaseModel):
+    active: bool
+
+
+class Employee(BaseModel):
+    id: str
+    name: str
+    state: Literal['available', 'break', 'away', 'new', 'stopped']
+    open: int
+    waited: int | None = Field(description='minutes, of the oldest open question')
+    answered: int = Field(description='in the last 24 hours')
+
+
+class Step(BaseModel):
+    id: int
+    at: Time
+    admin: str
+    action: Literal['add', 'password', 'stop', 'start']
+    target: str
+
+
+class TeamView(BaseModel):
+    limit: int
+    waiting: int
+    next: str | None = Field(description='who gets the next question')
+    employees: list[Employee]
+    log: list[Step]
+
+
 class SupportAnswer(BaseModel):
     answer: Annotated[str, Field(min_length=1, max_length=4000, pattern=r'\S'), AfterValidator(no_zero)]
 
@@ -205,6 +252,7 @@ def create_app(assistant=None):
     async def lifespan(app):
         app.state.assistant = assistant or load()
         app.state.users = Users(app.state.assistant.chats.engine)
+        app.state.team = Team(app.state.assistant.desk)
         yield
         tracing.stop()
 
@@ -222,21 +270,35 @@ def create_app(assistant=None):
     def users(request: Request):
         return request.app.state.users
 
+    def teams(request: Request):
+        return request.app.state.team
+
     def token(sent: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)]):
         return sent.credentials if sent else ''
 
-    def who(token: Annotated[str, Depends(token)], users: Annotated[Users, Depends(users)]):
+    def signed(token: Annotated[str, Depends(token)], users: Annotated[Users, Depends(users)]):
         user = users.of(token)
         if not user:
             raise HTTPException(401, 'log in first', {'WWW-Authenticate': 'Bearer'})
         return user
 
+    def who(user: Annotated[dict, Depends(signed)]):
+        if user['temporary']:
+            raise HTTPException(403, 'choose your own password first')
+        return user
+
+    def admin(user: Annotated[dict, Depends(who)]):
+        if user['role'] != 'admin':
+            raise HTTPException(403, 'for the admin only')
+        return user
+
     def staff(user: Annotated[dict, Depends(who)]):
-        if user['role'] not in STAFF:
+        if user['role'] != 'support':
             raise HTTPException(403, 'for customer service only')
         return user
 
-    User, Staff, Chats_, Desk_, Users_ = (Annotated[t, Depends(f)] for t, f in ((dict, who), (dict, staff), (object, chats), (object, desks), (Users, users)))
+    Signed, User, Staff, Admin = (Annotated[dict, Depends(f)] for f in (signed, who, staff, admin))
+    Chats_, Desk_, Team_, Users_ = (Annotated[t, Depends(f)] for t, f in ((object, chats), (object, desks), (Team, teams), (Users, users)))
 
     @app.exception_handler(NotFound)
     def not_found(request, error):
@@ -264,16 +326,27 @@ def create_app(assistant=None):
         return Token(token=found)
 
     @app.post('/auth/logout', status_code=204)
-    def logout(user: User, token: Annotated[str, Depends(token)], users: Users_):
+    def logout(user: Signed, token: Annotated[str, Depends(token)], users: Users_):
         users.logout(token)
 
     @app.get('/me')
-    def me(user: User) -> Me:
+    def me(user: Signed) -> Me:
         return user
+
+    @app.post('/me/password', status_code=204)
+    def change_password(body: Change, user: Signed, token: Annotated[str, Depends(token)], users: Users_, request: Request):
+        entries(request.client.host)
+        if not users.knows(user['id'], body.password):
+            raise HTTPException(403, 'wrong password')
+        if body.new == body.password:
+            raise HTTPException(409, 'this is the same password')
+        users.change_password(user['id'], body.new, token)
 
     @app.post('/me/delete', status_code=204)
     def forget(body: Password, user: User, users: Users_, request: Request):
         """Delete the account with its chats and profile. The password is asked for again: this cannot be undone."""
+        if user['role'] != 'user':
+            raise HTTPException(409, 'the admin stops the account of an employee')
         entries(request.client.host)
         if not users.knows(user['id'], body.password):
             raise HTTPException(403, 'wrong password')
@@ -347,6 +420,25 @@ def create_app(assistant=None):
     @app.get('/support/laws')
     def laws(user: Staff, q: Annotated[str, Query(min_length=2, max_length=200)]) -> list[Law]:
         return lookup(q)
+
+    @app.get('/admin/team')
+    def team(user: Admin, team: Team_) -> TeamView:
+        return team.view()
+
+    @app.post('/admin/team', status_code=201)
+    def add_employee(body: NewEmployee, user: Admin, team: Team_) -> FirstLogin:
+        try:
+            return team.add(user['name'], body.name)
+        except NameTaken:
+            raise HTTPException(409, 'this name is taken') from None
+
+    @app.put('/admin/team/{employee}', status_code=204)
+    def set_active(employee: str, body: Active, user: Admin, team: Team_):
+        team.set_active(user['name'], employee, body.active)
+
+    @app.post('/admin/team/{employee}/password')
+    def new_password(employee: str, user: Admin, team: Team_) -> FirstLogin:
+        return team.new_password(user['name'], employee)
 
     return app
 

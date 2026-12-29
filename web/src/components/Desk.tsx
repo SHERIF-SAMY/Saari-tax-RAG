@@ -83,6 +83,7 @@ export function Desk({ name, first, answered }: { name: string; first: DeskView;
         </fieldset>
         <div className={shell.account}>
           <Link href="/chat">اسأل ساري</Link>
+          <Link href="/password">غيّر كلمة المرور</Link>
           <a href="https://sherif-samy.github.io/Saari-tax-RAG/">خريطة القوانين</a>
           <form action={logout}><button><bdi>{name}</bdi>، تسجيل الخروج</button></form>
         </div>

@@ -1,12 +1,12 @@
 """One turn of a chat: read the history, ask, save. The terminal and the API use the same functions."""
-from sqlalchemy import delete, or_, select
+from sqlalchemy import delete, select
 
 from saari.answering.graph import ask, build
 from saari.answering.model import chat_model
 from saari.answering.prompts import NOTICE, in_language
 from saari.answering.summary import summarize
 from saari.chats import Chats, assignments, feedback, handoffs, mask, messages, sessions, take_turn
-from saari.desk import Desk, desks
+from saari.desk import Desk
 from saari.profiles import Profiles, facts, profiles
 from saari.tracing import trace
 from saari.users import tokens, users
@@ -43,12 +43,10 @@ class Assistant:
         asked = select(messages.c.id).where(messages.c.session_id.in_(chats))
         with self.chats.engine.begin() as db:
             take_turn(db)
-            # an employee's open questions go back to the queue; the answers stay with the users who asked
-            db.execute(delete(assignments).where(or_(assignments.c.user_id == user, assignments.c.handoff_id.in_(
-                select(handoffs.c.id).where(handoffs.c.message_id.in_(asked))))))
+            db.execute(delete(assignments).where(assignments.c.handoff_id.in_(select(handoffs.c.id).where(handoffs.c.message_id.in_(asked)))))
             for table in (handoffs, feedback):
                 db.execute(delete(table).where(table.c.message_id.in_(asked)))
             db.execute(delete(messages).where(messages.c.session_id.in_(chats)))
-            for table in (sessions, profiles, desks, tokens):
+            for table in (sessions, profiles, tokens):
                 db.execute(delete(table).where(table.c.user_id == user))
             db.execute(delete(users).where(users.c.id == user))

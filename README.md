@@ -188,9 +188,10 @@ Customer service can be several people, and nobody picks from a shared list. A q
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
 | `saari/desk.py` | shares the questions between the employees who are free |
+| `saari/team.py` | what the admin does with the employees, and the log of it |
 | `saari/api.py`, `saari/users.py` | web API, accounts and roles |
 | `saari/profiles.py` | what users save about their business, and which part the model may read |
-| `web/` | the site: landing page, sign in, chat, tax profile, customer service (Next.js) |
+| `web/` | the site: landing page, sign in, chat, tax profile, customer service, admin (Next.js) |
 | `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
@@ -205,7 +206,7 @@ python -m saari.corpus.releases publish ID   # path A: answers use it from the n
 python -m scripts.law_map             # path A: rebuild the map of the laws
 python -m saari                        # chat in the terminal (--sessions lists old chats)
 python -m saari.api                    # web API, documented at http://127.0.0.1:8000/docs
-python -m saari.users NAME support     # make a registered user an employee, who then works at /desk
+python -m saari.users admin NAME       # make the one admin account, or give it a new password; it asks for the password
 python -m saari.support                # answer tickets from the server's terminal instead
 python -m evaluation.measure_search    # measure the search
 python -m pytest                       # run the tests
@@ -229,7 +230,9 @@ Each chunk is one row: its text, its article and its vector. pgvector does the s
 
 ### API
 
-A login returns a random token, sent as `Authorization: Bearer ...`. The database keeps only its hash, and passwords are hashed with bcrypt. A user reaches only their own sessions, and tickets are open only to the `support` and `admin` roles, which are given on the server and never through the API.
+A login returns a random token, sent as `Authorization: Bearer ...`. The database keeps only its hash, and passwords are hashed with bcrypt. A user reaches only their own sessions, and tickets are open only to employees.
+
+There is one admin. The account is made by a command on the server, never through the API, and the database itself refuses a second one. The admin adds the employees at `/admin/team`: each gets a password that is shown once and opens nothing until the employee has chosen another, so the admin cannot sign in as an employee unnoticed. A stopped employee is out at once, the open questions go to the colleagues, and the answers stay. Every step is kept in a log.
 
 A user can save a tax profile: activity, yearly sales, registrations, and the dates and papers to prepare. Every field is optional. Only the activity, the sales and the registrations go to the model, only while the user allows it, and registration numbers are not asked for because no answer needs them. Without a profile the prompts are exactly the ones that were measured. Users can rate an answer, and can delete their account with everything in it after typing the password again.
 
@@ -260,13 +263,22 @@ The browser talks only to Next.js, and Next.js talks to the API. The login token
 - [x] Web interface: landing page, sign in, chat
 - [x] Tax profile, and feedback on answers
 - [x] Customer service screen, with questions shared between employees
-- [ ] Admin screens
+- [x] One admin account, and the team page
+- [ ] Admin: upload, review and publish a law, and the dashboard
 - [ ] Deployment
 - [ ] Monitoring
 
 ## Disclaimer
 
 Independent project, not affiliated with the Egyptian Tax Authority. Nothing here is legal or tax advice.
+
+
+## Run
+# add admin account:
+Set-Location "$HOME\Desktop\Sherif_AiEngineer_career\tax-rag"; & "$HOME\miniconda3\python.exe" -m saari.users admin saari-admin
+
+# run project
+Set-Location "$HOME\Desktop\Sherif_AiEngineer_career\tax-rag"; $env:SAARI_PORT=8001; $env:SAARI_TIMEOUT=60; & "$HOME\miniconda3\python.exe" -m saari.api
 
 ## Author
 

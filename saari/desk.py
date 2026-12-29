@@ -8,14 +8,14 @@ also with several API servers, so nobody can go over the limit.
 """
 from datetime import timedelta, timezone
 
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Table, and_, func, insert, or_, select, update
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Table, and_, delete, func, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
 from saari.chats import NotFound, assignments, handoffs, messages, take_turn, turns
 from saari.config import settings
 from saari.database import main, tables
 from saari.text import now
-from saari.users import STAFF, users
+from saari.users import employees, users
 
 desks = Table('desks', tables, Column('user_id', ForeignKey('users.id'), primary_key=True), Column('available', Boolean, nullable=False),
               Column('seen_at', DateTime(timezone=True), nullable=False), Column('last_at', DateTime(timezone=True), nullable=False))
@@ -59,13 +59,7 @@ class Desk:
 
     def _give(self, db, ticket, holder, t):
         """Give the question to the best free employee who is not holding it now. False when there is none: it stays where it is."""
-        load = select(assignments.c.user_id, func.count().label('n')).join(handoffs, handoffs.c.id == assignments.c.handoff_id) \
-            .where(handoffs.c.answer.is_(None)).group_by(assignments.c.user_id).subquery()
-        n = func.coalesce(load.c.n, 0)
-        free = select(desks.c.user_id).join(users, users.c.id == desks.c.user_id).outerjoin(load, load.c.user_id == desks.c.user_id) \
-            .where(desks.c.available, desks.c.seen_at > t - timedelta(minutes=settings.desk_seen_minutes), users.c.role.in_(STAFF),
-                   n < settings.desk_limit, desks.c.user_id != (holder or '')).order_by(n, desks.c.last_at, desks.c.user_id).limit(1)
-        user = db.scalar(free)
+        user = self.best(db, t, holder)
         if not user:
             return False
         if holder:
@@ -74,6 +68,17 @@ class Desk:
             db.execute(insert(assignments).values(handoff_id=ticket, user_id=user, given_at=t))
         db.execute(update(desks).where(desks.c.user_id == user).values(last_at=t))
         return True
+
+    def best(self, db, t, but=None):
+        """The free employee who gets the next question, or None."""
+        load = select(assignments.c.user_id, func.count().label('n')).join(handoffs, handoffs.c.id == assignments.c.handoff_id) \
+            .where(handoffs.c.answer.is_(None)).group_by(assignments.c.user_id).subquery()
+        n = func.coalesce(load.c.n, 0)
+        free = select(desks.c.user_id).join(users, users.c.id == desks.c.user_id).outerjoin(load, load.c.user_id == desks.c.user_id) \
+            .outerjoin(employees, employees.c.user_id == desks.c.user_id) \
+            .where(desks.c.available, desks.c.seen_at > t - timedelta(minutes=settings.desk_seen_minutes), users.c.role == 'support',
+                   func.coalesce(employees.c.active, True), n < settings.desk_limit, desks.c.user_id != (but or '')).order_by(n, desks.c.last_at, desks.c.user_id).limit(1)
+        return db.scalar(free)
 
     def _mine(self, db, user, ticket):
         if not db.execute(select(handoffs.c.id).join(assignments, assignments.c.handoff_id == handoffs.c.id)
@@ -118,6 +123,15 @@ class Desk:
             take_turn(db)
             self._mine(db, user, ticket)
             db.execute(update(handoffs).where(handoffs.c.id == ticket).values(answer=text, answered_at=now()))
+            self._deal(db)
+
+    def release(self, user):
+        """The employee is gone for good: the open questions go back to the queue, and out again at once."""
+        with self.engine.begin() as db:
+            take_turn(db)
+            db.execute(delete(assignments).where(assignments.c.user_id == user,
+                                                 assignments.c.handoff_id.in_(select(handoffs.c.id).where(handoffs.c.answer.is_(None)))))
+            db.execute(delete(desks).where(desks.c.user_id == user))
             self._deal(db)
 
     def answered(self, user):

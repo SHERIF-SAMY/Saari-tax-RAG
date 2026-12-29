@@ -17,6 +17,7 @@ export default async function Page({ params }: { params: Promise<{ id?: string[]
     ]);
   const [me, sessions, messages] = await load().catch((error) => {
     if (error instanceof ApiError && error.status === 401) redirect("/login");
+    if (error instanceof ApiError && error.status === 403) redirect("/password"); // the password from the admin is not changed yet
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
@@ -25,5 +26,5 @@ export default async function Page({ params }: { params: Promise<{ id?: string[]
     question: m.question,
     reply: { id: m.id, action: m.action, answer: m.answer, citations: m.citations, ticket: m.handoff, supportAnswer: m.support_answer, good: m.good },
   }));
-  return <Chat key={id ?? "new"} id={id} name={me.name} staff={me.role !== "user"} sessions={sessions} first={turns} />;
+  return <Chat key={id ?? "new"} id={id} name={me.name} role={me.role} sessions={sessions} first={turns} />;
 }

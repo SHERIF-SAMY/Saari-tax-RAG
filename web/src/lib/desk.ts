@@ -5,12 +5,16 @@ function count(n: number, one: string, two: string, few: string, many: string) {
   return n === 1 ? one : n === 2 ? two : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
 }
 
-export function waited(minutes: number) {
-  if (minutes < 1) return "وصل الآن";
-  if (minutes < 60) return `ينتظر منذ ${count(minutes, "دقيقة", "دقيقتين", "دقائق", "دقيقة")}`;
+export function span(minutes: number) {
+  if (minutes < 1) return "أقل من دقيقة";
+  if (minutes < 60) return count(minutes, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `ينتظر منذ ${count(hours, "ساعة", "ساعتين", "ساعات", "ساعة")}`;
-  return `ينتظر منذ ${count(Math.floor(hours / 24), "يوم", "يومين", "أيام", "يوما")}`;
+  if (hours < 24) return count(hours, "ساعة", "ساعتين", "ساعات", "ساعة");
+  return count(Math.floor(hours / 24), "يوم", "يومين", "أيام", "يوما");
+}
+
+export function waited(minutes: number) {
+  return minutes < 1 ? "وصل الآن" : `ينتظر منذ ${span(minutes)}`;
 }
 
 export function questions(n: number) {

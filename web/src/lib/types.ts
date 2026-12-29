@@ -24,9 +24,14 @@ export type Profile = {
   papers: Paper[];
 };
 
-export type Me = { name: string; role: "user" | "support" | "admin" };
+export type Me = { name: string; role: "user" | "support" | "admin"; temporary: boolean };
 /** A question that an employee holds. See saari/desk.py. */
 export type Ticket = { id: number; question: string; summary: string | null; action: Action; reply: string; waited: number; opened: boolean };
 export type DeskView = { available: boolean; limit: number; waiting: number; tickets: Ticket[] };
 export type Answered = { id: number; question: string; answer: string; answered_at: string };
 export type Law = { cite: string; pages: number[]; effective: string | null; text: string };
+/** What the admin sees. See saari/team.py. */
+export type Employee = { id: string; name: string; state: "available" | "break" | "away" | "new" | "stopped"; open: number; waited: number | null; answered: number };
+export type Step = { id: number; at: string; admin: string; action: "add" | "password" | "stop" | "start"; target: string };
+export type TeamView = { limit: number; waiting: number; next: string | null; employees: Employee[]; log: Step[] };
+export type FirstLogin = { name: string; password: string };

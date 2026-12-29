@@ -11,6 +11,7 @@ from saari.chats import Chats
 from saari.config import settings
 from saari.service import Assistant
 from saari.text import now
+from saari.team import Team
 from saari.users import Users, tokens, users
 
 SOURCE = {'n': 1, 'cite': 'قانون 6/2025، مادة 1', 'pages': [2], 'quotes': ['نص'], 'unit': 'law-6-2025#1',
@@ -33,7 +34,7 @@ def api(engine, monkeypatch):
     monkeypatch.setattr(settings, 'accounts_per_hour', 6)
     assistant = Assistant(Chats(engine), Graph(), RunnableLambda(lambda prompt: None))
     with TestClient(create_app(assistant)) as client:
-        client.engine, client.graph = engine, assistant.graph
+        client.engine, client.graph, client.assistant = engine, assistant.graph, assistant
         yield client
 
 
@@ -41,6 +42,19 @@ def join(api, name, password='long enough'):
     reply = api.post('/auth/register', json={'name': name, 'password': password})
     assert reply.status_code == 201
     return {'Authorization': f"Bearer {reply.json()['token']}"}
+
+
+def enter(api, name, password):
+    reply = api.post('/auth/login', json={'name': name, 'password': password})
+    return {'Authorization': f"Bearer {reply.json()['token']}"} if reply.status_code == 200 else None
+
+
+def employee(api, name):
+    """Added by the admin, with a password of their own."""
+    first = Team(api.assistant.desk).add('boss', name)['password']
+    me = enter(api, name, first)
+    assert api.post('/me/password', json={'password': first, 'new': 'my own password'}, headers=me).status_code == 204
+    return me
 
 
 def ask(api, me, question, session=None):
@@ -54,7 +68,7 @@ def test_nothing_but_health_and_entry_works_without_a_login(api):
     for path, methods in api.get('/openapi.json').json()['paths'].items():
         for method in methods:
             if path not in open_paths:
-                url = path.replace('{session}', 'x').replace('{message}', '1').replace('{ticket}', '1')
+                url = path.replace('{session}', 'x').replace('{message}', '1').replace('{ticket}', '1').replace('{employee}', 'x')
                 for headers in ({}, {'Authorization': 'Bearer wrong'}):
                     reply = api.request(method, url, headers=headers, json={'question': 'x', 'answer': 'x'})
                     assert reply.status_code == 401, (method, path)
@@ -113,15 +127,14 @@ def test_another_user_finds_nothing(api):
 
 
 def test_only_customer_service_sees_tickets(api, monkeypatch):
-    mona, desk = join(api, 'mona'), join(api, 'desk')
+    mona, desk = join(api, 'mona'), employee(api, 'desk')
     session, reply = ask(api, mona, 'ضريبة مرتبي؟')
     assert reply.json()['offer_support']
     monkeypatch.setattr('saari.service.summarize', lambda model, turns: 'ملخص')
     sent = api.post('/messages/1/handoff', headers=mona).json()
     ticket = sent['ticket']
     answer = lambda who: api.post(f'/support/tickets/{ticket}/answer', json={'answer': 'رد الموظف'}, headers=who).status_code
-    assert api.get('/support/desk', headers=desk).status_code == 403 and answer(mona) == 403
-    assert Users(api.engine).set_role('Desk', 'support')  # the same token works at once
+    assert api.get('/support/desk', headers=mona).status_code == 403 and answer(mona) == 403
     away = api.get('/support/desk', headers=desk).json()
     assert (away['available'], away['waiting'], away['tickets']) == (False, 1, []) and answer(desk) == 404
     mine = api.put('/support/desk', json={'available': True}, headers=desk).json()
@@ -132,18 +145,6 @@ def test_only_customer_service_sees_tickets(api, monkeypatch):
     assert answer(desk) == 204 and answer(desk) == 404
     assert api.get(f'/sessions/{session}', headers=mona).json()[0]['support_answer'] == 'رد الموظف'
     assert [a['answer'] for a in api.get('/support/answered', headers=desk).json()] == ['رد الموظف']
-
-
-def test_an_employee_who_deletes_the_account_gives_the_questions_back(api, monkeypatch):
-    monkeypatch.setattr('saari.service.summarize', lambda model, turns: 'ملخص')
-    mona, desk, other = join(api, 'mona'), join(api, 'desk'), join(api, 'other')
-    for name, who in (('desk', desk), ('other', other)):
-        Users(api.engine).set_role(name, 'support')
-    api.put('/support/desk', json={'available': True}, headers=desk)
-    ask(api, mona, 'ضريبة مرتبي؟')
-    ticket = api.post('/messages/1/handoff', headers=mona).json()['ticket']
-    assert api.post('/me/delete', json={'password': 'long enough'}, headers=desk).status_code == 204
-    assert [t['id'] for t in api.put('/support/desk', json={'available': True}, headers=other).json()['tickets']] == [ticket]
 
 
 def test_limits(api):

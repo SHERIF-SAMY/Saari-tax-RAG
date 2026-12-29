@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from saari import chats, desk, profiles, tracing, users  # noqa: F401  they add their tables
+from saari import chats, desk, profiles, team, tracing, users  # noqa: F401  they add their tables
 from saari.corpus import releases  # noqa: F401
 from saari.database import connect, tables
 
