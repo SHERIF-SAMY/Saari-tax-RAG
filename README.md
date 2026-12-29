@@ -186,7 +186,8 @@ Each user has sessions, and each session keeps its own history. When Saari decli
 | `saari/answering/` | prompts, model (LangChain), flow (LangGraph), checks |
 | `saari/chats.py`, `saari/service.py` | users' sessions and support tickets, one turn of a chat |
 | `saari/api.py`, `saari/users.py` | web API, accounts and roles |
-| `web/` | the site: landing page, sign in, chat (Next.js) |
+| `saari/profiles.py` | what users save about their business, and which part the model may read |
+| `web/` | the site: landing page, sign in, chat, tax profile (Next.js) |
 | `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
 | `evaluation/` | questions, search measurement, model runs |
 | `tests/` | fast tests, no network |
@@ -227,7 +228,9 @@ Each chunk is one row: its text, its article and its vector. pgvector does the s
 
 A login returns a random token, sent as `Authorization: Bearer ...`. The database keeps only its hash, and passwords are hashed with bcrypt. A user reaches only their own sessions, and tickets are open only to the `support` and `admin` roles, which are given on the server and never through the API.
 
-Traces start when `.env` has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. They hold the questions and answers, with ids, phones and emails hidden but not names, so tell the users before turning them on. The limits on requests are in `saari/config.py` and live in the memory of one server.
+A user can save a tax profile: activity, yearly sales, registrations, and the dates and papers to prepare. Every field is optional. Only the activity, the sales and the registrations go to the model, only while the user allows it, and registration numbers are not asked for because no answer needs them. Without a profile the prompts are exactly the ones that were measured. Users can rate an answer, and can delete their account with everything in it after typing the password again.
+
+Traces start when `.env` has `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and `LANGFUSE_BASE_URL`. They hold the questions, the answers and the business part of the profile, with ids, phones and emails hidden but not names, so tell the users before turning them on. The limits on requests are in `saari/config.py` and live in the memory of one server.
 
 ### Web interface
 
@@ -252,7 +255,8 @@ The browser talks only to Next.js, and Next.js talks to the API. The login token
 - [ ] Cited answers that decline when unsure (first version works, answers still being reviewed)
 - [x] API with login, roles, limits and optional Langfuse traces
 - [x] Web interface: landing page, sign in, chat
-- [ ] Web interface: tax profile, customer service and admin screens
+- [x] Tax profile, and feedback on answers
+- [ ] Web interface: customer service and admin screens
 - [ ] Deployment
 - [ ] Monitoring
 

@@ -138,3 +138,64 @@ def test_limits(api):
 
 def test_traces_hide_private_numbers_at_any_depth():
     assert tracing.hide(data={'a': ['رقمي 01012345678', ({'b': 'x@y.com'}, 5)]}) == {'a': ['رقمي [***]', [{'b': '[***]'}, 5]]}
+
+
+PROFILE = {'use': True, 'kind': 'person', 'activity': 'بقالة', 'sales': 800000, 'simplified': True, 'vat': False, 'office': 'مأمورية طنطا',
+           'card_until': '2027-03-15', 'register_until': None, 'papers': ['card']}
+
+
+def test_only_the_business_part_of_a_profile_reaches_the_model_and_only_while_it_is_on(api):
+    me = join(api, 'sara')
+    assert api.get('/profile', headers=me).json()['sales'] is None
+    assert api.put('/profile', json=PROFILE, headers=me).status_code == 204
+    assert api.get('/profile', headers=me).json() == PROFILE
+    ask(api, me, 'كم أدفع؟')
+    seen = api.graph.seen[-1]['profile']
+    assert '800000' in seen and 'بقالة' in seen and 'طنطا' not in seen and '2027' not in seen
+    api.put('/profile', json={**PROFILE, 'simplified': None}, headers=me)
+    ask(api, me, 'كم أدفع؟')
+    assert 'did not say' in api.graph.seen[-1]['profile']
+    api.put('/profile', json={**PROFILE, 'use': False}, headers=me)
+    ask(api, me, 'كم أدفع؟')
+    assert api.graph.seen[-1]['profile'] == ''
+    assert api.get('/profile', headers=join(api, 'omar')).json()['activity'] is None
+
+
+def test_a_profile_is_checked_and_private_numbers_in_it_are_hidden(api):
+    me = join(api, 'sara')
+    for bad in ({'sales': -1}, {'kind': 'x'}, {'papers': ['x']}, {'activity': ' '}, {'card_until': 'soon'}):
+        assert api.put('/profile', json=bad, headers=me).status_code == 422, bad
+    api.put('/profile', json={'activity': 'محل 01012345678'}, headers=me)
+    assert api.get('/profile', headers=me).json()['activity'] == 'محل [***]'
+
+
+def test_feedback_can_be_given_changed_and_taken_back_by_the_owner_only(api):
+    me, other = join(api, 'sara'), join(api, 'omar')
+    session, reply = ask(api, me, 'كم أدفع؟')
+    url = f"/messages/{reply.json()['message']}/feedback"
+    for good in (True, False, None):
+        assert api.put(url, json={'good': good}, headers=me).status_code == 204
+        assert api.get(f'/sessions/{session}', headers=me).json()[0]['good'] is good
+    assert api.put(url, json={'good': True}, headers=other).status_code == 404
+    assert api.put('/messages/999/feedback', json={'good': True}, headers=me).status_code == 404
+    api.put(url, json={'good': True}, headers=me)
+    assert api.delete(f'/sessions/{session}', headers=me).status_code == 204
+
+
+def test_deleting_an_account_removes_everything_of_this_user_and_nothing_else(api, monkeypatch):
+    monkeypatch.setattr('saari.service.summarize', lambda model, turns: 'ملخص')
+    me, other = join(api, 'sara'), join(api, 'omar')
+    for user in (me, other):
+        _, reply = ask(api, user, 'ما ضريبة المرتب؟')
+        message = reply.json()['message']
+        api.put(f'/messages/{message}/feedback', json={'good': False}, headers=user)
+        api.post(f'/messages/{message}/handoff', headers=user)
+        api.put('/profile', json=PROFILE, headers=user)
+    assert api.post('/me/delete', json={'password': 'not this one'}, headers=me).status_code == 403
+    assert api.get('/me', headers=me).status_code == 200
+    assert api.post('/me/delete', json={'password': 'long enough'}, headers=me).status_code == 204
+    assert api.get('/me', headers=me).status_code == 401
+    with api.engine.connect() as db:
+        for name in ('users', 'tokens', 'sessions', 'messages', 'feedback', 'handoffs', 'profiles'):
+            assert db.exec_driver_sql(f'SELECT count(*) FROM {name}').scalar() == 1, name
+    assert api.get('/profile', headers=other).json()['sales'] == 800000

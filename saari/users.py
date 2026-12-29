@@ -78,6 +78,12 @@ class Users:
         with self.engine.begin() as db:
             db.execute(delete(tokens).where(tokens.c.hash == hashed(token)))
 
+    def knows(self, user, password):
+        """Ask for the password again before something that cannot be undone."""
+        with self.engine.connect() as db:
+            saved = db.scalar(select(users.c.password).where(users.c.id == user))
+        return bool(saved) and bcrypt.checkpw(password.encode(), saved.encode())
+
     def set_role(self, name, role):
         with self.engine.begin() as db:
             return bool(db.execute(update(users).where(users.c.name == plain(name)).values(role=role)).rowcount)

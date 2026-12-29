@@ -57,6 +57,7 @@ export function Chat({ id, name, sessions, first }: { id: string | null; name: s
           {sessions.map((c) => <Link key={c.id} href={`/chat/${c.id}`} aria-current={c.id === id ? "page" : undefined} dir="auto" onClick={() => setMenu(false)}>{c.title || "محادثة بدون سؤال"}</Link>)}
         </nav>
         <div className={s.account}>
+          <Link href="/profile">ملفي الضريبي</Link>
           <a href="https://sherif-samy.github.io/Saari-tax-RAG/">خريطة القوانين</a>
           <form action={logout}><button><bdi>{name}</bdi>، تسجيل الخروج</button></form>
           <p>مشروع مستقل، لا يتبع مصلحة الضرائب المصرية</p>

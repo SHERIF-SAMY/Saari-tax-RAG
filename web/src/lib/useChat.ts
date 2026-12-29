@@ -40,7 +40,7 @@ export function useChat(first: Turn[] = [], session: string | null = null) {
       const { session: chat, answer }: { session: string; answer: Answer } = await response.json();
       suggested.set(answer.message, answer.suggestions);
       setId(chat);
-      finish({ reply: { id: answer.message, action: answer.action, answer: answer.answer, citations: answer.citations, ticket: null, supportAnswer: null } });
+      finish({ reply: { id: answer.message, action: answer.action, answer: answer.answer, citations: answer.citations, ticket: null, supportAnswer: null, good: null } });
       return chat;
     } catch {
       finish({ problem: "down" });

@@ -73,3 +73,10 @@ def test_suggestions_are_cleaned_and_never_reject_the_answer():
     reply = {'action': 'answer', 'answer': 'من 500 ألف لـ 2 مليون [2.1].', 'suggestions': ['متى أسدد؟ [1.1]', 'متى أسدد؟', 'هل الضريبة 77%؟', ' ', 'أين؟', 'كيف؟', 'لماذا؟']}
     assert check(reply, law, asked)['suggestions'] == ['متى أسدد؟', 'أين؟', 'كيف؟']
     assert check({**reply, 'action': 'decline', 'answer': 'غير مذكور.'}, law, asked)['suggestions'] == []
+
+
+@pytest.mark.parametrize('name', ['profile', 'the saved profile', 'الملف الشخصي', 'ملفك المحفوظ'])
+def test_the_profile_is_not_a_source_but_does_not_spoil_a_real_mark(name):
+    assert check({**good, 'answer': f'حوالي {{calc1}} جنيه [1.1, {name}].'}, law, asked)['answer'] == 'حوالي 75,000 جنيه [1].'
+    with pytest.raises(Rejected):
+        check({**good, 'answer': f'حوالي {{calc1}} جنيه [{name}].'}, law, asked)
