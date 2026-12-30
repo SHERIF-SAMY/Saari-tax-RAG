@@ -8,7 +8,7 @@ WORDS = {
     'Pages with an error in one of them': 'صفحات فيها خطأ في إحداهما', 'Errors found by comparing': 'أخطاء كشفتها المقارنة', 'Pages a person must open': 'صفحات يفتحها إنسان',
     'Way to split': 'طريقة التقسيم', 'Chunks': 'عدد الـ chunks', 'Words in a chunk': 'كلمات الـ chunk', 'Quotes that stay whole': 'نصوص بقيت كاملة',
     'Chunks with one article only': 'فيه مادة واحدة فقط', 'Method': 'الطريقة', 'formal Arabic': 'فصحى', 'everyday Arabic': 'عامية', 'English': 'إنجليزي', 'follow-up': 'متابعة',
-    'Change': 'التغيير', 'Metric': 'المقياس', 'Points': 'الفرق بالنقاط', '95% interval': 'فترة الـ 95%', 'Questions better / worse': 'أسئلة تحسنت / ساءت', 'Clear difference': 'فرق واضح؟',
+    'Change': 'التغيير', 'Metric': 'المقياس', 'Points': 'الفرق بالنقاط', '95% interval': 'فترة الـ 95%', 'Questions better / worse': 'أسئلة تحسنت وأسئلة ساءت', 'Clear difference': 'فرق واضح؟',
     'Step': 'الخطوة', 'Questions': 'الأسئلة', 'Some needed source': 'وصل مصدر مطلوب', 'Every needed source (questions)': 'وصلت كل المصادر (أسئلة)', 'Sources sent': 'مصادر أُرسلت',
     'Run': 'تشغيل', 'What changed': 'ما الذي تغير', 'Right action': 'القرار الصحيح', 'A needed source is cited': 'استشهد بمصدر مطلوب', 'Sum right': 'الحسبة صحيحة',
     'Refused when it must': 'رفض ما يجب رفضه', 'Refused for nothing': 'رفض بلا سبب', 'Replies rejected by the checks': 'ردود رفضها الكود', 'Seconds P50 / P95': 'الثواني P50 / P95',
@@ -23,7 +23,7 @@ WORDS = {
     'needed sources that reach the model (context recall)': 'المصادر المطلوبة التي تصل للموديل (context recall)', 'Answers': 'الإجابات',
     'right as a whole, marked by a stronger model, two runs': 'صحيحة بالكامل، بتصحيح موديل أقوى، في تشغيلين', 'wrong (the others are incomplete)': 'خطأ (والباقي ناقصة)',
     'claims that the cited sources support (faithfulness)': 'معلومات تدعمها المصادر المذكورة (faithfulness)', 'Refusals': 'الرفض', 'refused when it must': 'رفض ما يجب رفضه',
-    'Time': 'الوقت', 'answer step, half of the questions / 95% of them': 'خطوة الإجابة، نصف الأسئلة / 95% منها', 'Cost': 'التكلفة',
+    'Time': 'الوقت', 'answer step, half of the questions / 95% of them': 'خطوة الإجابة، لنصف الأسئلة ثم لـ 95% منها', 'Cost': 'التكلفة',
     'model cost of 1,000 questions, answer step': 'تكلفة الموديل لكل 1,000 سؤال، خطوة الإجابة',
     # rows
     'Nuqta OCR 0.8B (local)': 'Nuqta OCR 0.8B (محلي)', 'Nuqta OCR 4B (local)': 'Nuqta OCR 4B (محلي)', 'Gemini 3.8 Flash, batch, low thinking': 'Gemini 3.8 Flash، batch، تفكير low',
@@ -48,11 +48,24 @@ WORDS = {
 KEEP = re.compile(r'CER|WER|Number (?:recall|precision|F1)|(?:Hit|Recall|Precision|nDCG)@\d+|MRR|Context (?:recall|precision)|Faithfulness|Gemini 3\.8 Flash|Tesseract|(?:BM25|e5-small|bge-m3|hybrid)\b.*|(?:[a-z]\d\d ?)+')
 
 
+# In a line that runs from the right, "7 / 13" shows as "13 / 7" and "3.5 Flash" as "Flash 3.5". An invisible left-to-right mark on both sides keeps them in order.
+MARK = '\u200e'
+IN_ORDER = re.compile(r'P50 / P95|\d+ / \d+|[+-]\d[\d.]*%?|\d{4}-\d\d-\d\d|\d\.\d Flash(?:-Lite)?')
+
+
+def keep_order(text):
+    return IN_ORDER.sub(lambda x: MARK + x[0] + MARK, text.replace(MARK, ''))
+
+
 def cell(text):
+    return keep_order(translate(text))
+
+
+def translate(text):
     if text in WORDS:
         return WORDS[text]
     text = re.sub(r'^(\d+) words, (\d+) shared$', r'\1 كلمة، \2 مشتركة', text)
-    text = re.sub(r'^([\d./ ]+) seconds$', r'\1 ثانية', text)
+    text = re.sub(r'^(\d+) / (\d+) seconds$', r'\1 ثم \2 ثانية', text)
     text = re.sub(r'(?<=\d) and (?=\d)', ' و', re.sub(r'(?<=\d) of (?=\d)', ' من ', re.sub(r'(?<=\d) to (?=[-+\d])', ' إلى ', text)))
     if re.search('[A-Za-z]', text) and not KEEP.fullmatch(text):
         raise ValueError(f'no Arabic for: {text}')
@@ -61,4 +74,6 @@ def cell(text):
 
 def table(english):
     lines = english.split('\n')
+    if 'better / worse' in lines[0]:  # this head is in Arabic, so its two numbers must run from the right too
+        lines = [re.sub(r'\| (\d+) / (\d+) \|', r'| \1 and \2 |', l) for l in lines]
     return '\n'.join(l if i == 1 else '| ' + ' | '.join(cell(c) for c in l[2:-2].split(' | ')) + ' |' for i, l in enumerate(lines))
