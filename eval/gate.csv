@@ -1,0 +1,27 @@
+text,kind,got,decided_by
+سلام عليكم,small_talk,small_talk,model
+مساء الخير,small_talk,small_talk,model
+صباح الفل,small_talk,small_talk,model
+إزيك يا ساري,small_talk,small_talk,model
+شكرا جدا,small_talk,small_talk,model
+تسلم ايدك,small_talk,small_talk,model
+مع السلامة,small_talk,small_talk,model
+انت مين؟,small_talk,small_talk,model
+بتعمل ايه بالظبط؟,small_talk,small_talk,model
+انت بني آدم ولا روبوت؟,small_talk,small_talk,model
+hello,small_talk,small_talk,model
+"Good morning, Saari",small_talk,small_talk,model
+thanks a lot,small_talk,small_talk,model
+who are you?,small_talk,small_talk,model
+الجو عامل ايه النهارده؟,small_talk,small_talk,model
+مين كسب الماتش؟,small_talk,small_talk,model
+عليا فلوس للحكومة,tax,tax,model
+ورثت أرض من جدي,tax,tax,model
+عايز أفتح كافيه,tax,tax,model
+أشتكي لمين؟,tax,tax,model
+أجيب ورق إيه؟,tax,tax,model
+مكتب المحاسب قالي أتأخرت,tax,tax,model
+What is VAT?,tax,tax,code
+I got a letter from the government,tax,tax,code
+السلام عليكم، ممكن أسأل عن الضريبة العقارية؟,tax,tax,code
+صباح الخير، بعت عربيتي,tax,tax,code
