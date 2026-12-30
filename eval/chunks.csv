@@ -1,0 +1,8 @@
+way,chunks,mean_words,quotes_whole,quotes,one_article
+"one article, one chunk (ours)",226,89,69,69,1.0
+"100 words, 0 shared",213,94,61,69,0.347
+"100 words, 20 shared",256,97,69,69,0.332
+"200 words, 0 shared",113,178,65,69,0.124
+"200 words, 40 shared",133,184,69,69,0.083
+"400 words, 0 shared",63,319,67,69,0.095
+"400 words, 80 shared",72,332,69,69,0.042

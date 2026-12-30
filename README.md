@@ -193,7 +193,7 @@ Customer service can be several people, and nobody picks from a shared list. A q
 | `saari/profiles.py` | what users save about their business, and which part the model may read |
 | `web/` | the site: landing page, sign in, chat, tax profile, customer service, admin (Next.js) |
 | `saari/tracing.py` | a trace of each question in Langfuse, with private numbers hidden |
-| `evaluation/` | questions, search measurement, model runs |
+| `evaluation/` | questions, measurements, model runs, the judge and the report. Results: [EVALUATION.md](EVALUATION.md), [بالعربية](EVALUATION.ar.md) |
 | `tests/` | fast tests, no network |
 | `scripts/` | data work: download, OCR, conversion to Markdown, the law map |
 | `docs/` | the interactive map of the laws, built by `scripts/law_map.py` |

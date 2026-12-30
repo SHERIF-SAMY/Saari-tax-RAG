@@ -1,0 +1,40 @@
+{"id": "d01", "kind": "right", "answer": "الضريبة هي 0.5% من حجم الأعمال السنوي، أي نحو 3,000 جنيه عن السنة."}
+{"id": "d01", "kind": "changed", "changed": "rate", "answer": "الضريبة هي 0.75% من حجم الأعمال السنوي، أي نحو 4,500 جنيه عن السنة."}
+{"id": "d02", "kind": "right", "answer": "نعم. لا يمكن أن يزيد مقابل التأخير أو الضريبة الإضافية على 100% من أصل الضريبة."}
+{"id": "d02", "kind": "changed", "changed": "opposite", "answer": "لا يوجد حد أقصى، ويستمر مقابل التأخير في الزيادة حتى تاريخ السداد."}
+{"id": "d03", "kind": "right", "answer": "السعر 5%، ويستثنى من ذلك الأتوبيسات وسيارات الركوب."}
+{"id": "d03", "kind": "changed", "changed": "exception reversed", "answer": "السعر 5%، ويشمل ذلك الأتوبيسات وسيارات الركوب."}
+{"id": "d05", "kind": "right", "answer": "الرسم 100 جنيه، ولا يدفعه سائقو النقل العمومي للركاب والبضائع ولا العاملون على الخطوط والشاحنات المعتادة عبور الحدود."}
+{"id": "d05", "kind": "changed", "changed": "amount", "answer": "الرسم 150 جنيها، ولا يدفعه سائقو النقل العمومي للركاب والبضائع ولا العاملون على الخطوط والشاحنات المعتادة عبور الحدود."}
+{"id": "d06", "kind": "right", "answer": "البطاقة المؤقتة صالحة 8 أشهر، ولا تصلح لإصدار فواتير أو إيصالات إلكترونية."}
+{"id": "d06", "kind": "changed", "changed": "permission reversed", "answer": "البطاقة المؤقتة صالحة 8 أشهر، ويمكن استخدامها في إصدار الفواتير الإلكترونية."}
+{"id": "d08", "kind": "right", "answer": "0.5 في الألف على البائع ومثلها على المشتري، وتنخفض إلى 0.25 في الألف على كل منهما إذا تم الشراء والبيع في اليوم نفسه."}
+{"id": "d08", "kind": "changed", "changed": "who pays", "answer": "0.5 في الألف على البائع وحده، ولا يتحمل المشتري شيئا."}
+{"id": "d10", "kind": "right", "answer": "يقدم الإقرار كل ثلاثة أشهر، في الشهر التالي لنهاية الفترة، مع سداد الضريبة."}
+{"id": "d10", "kind": "changed", "changed": "period", "answer": "يقدم الإقرار كل شهر، في الشهر التالي لنهاية الفترة، مع سداد الضريبة."}
+{"id": "l01", "kind": "right", "answer": "لا يمكنك الخروج قبل مرور خمس سنوات من اليوم التالي لتقديم طلب الاستفادة."}
+{"id": "l01", "kind": "changed", "changed": "opposite", "answer": "نعم، يمكنك الخروج في أي وقت بإخطار المأمورية."}
+{"id": "l02", "kind": "right", "answer": "لن تخرج إذا كانت هذه أول مرة خلال السنوات الخمس، فالزيادة 15% والحد المسموح 20%. تستمر بسعر 1.5%. إذا تجاوزت الزيادة 20% أو تكررت، تنتهي الاستفادة من السنة التالية."}
+{"id": "l02", "kind": "changed", "changed": "opposite", "answer": "نعم، تخرج من النظام فورا لأن مبيعاتك تجاوزت 20 مليون جنيه."}
+{"id": "t01", "kind": "right", "answer": "لا، انتهت المهلة يوم 12/8/2025 بعد أن مدها القرار 167/2025 ثلاثة أشهر."}
+{"id": "t01", "kind": "changed", "changed": "deadline", "answer": "نعم، ما زالت المهلة مفتوحة بعد أن مدها القرار 167/2025."}
+{"id": "t03", "kind": "right", "answer": "نعم، تقبل اللجان الطلبات حتى 31 ديسمبر 2026."}
+{"id": "t03", "kind": "changed", "changed": "date", "answer": "نعم، تقبل اللجان الطلبات حتى 30 يونيو 2027."}
+{"id": "t06", "kind": "right", "answer": "تبدأ من أول يناير 2023، وقد صحح الاستدراك النص المنشور الذي كتبها 2022."}
+{"id": "t06", "kind": "changed", "changed": "the misprint", "answer": "تبدأ من أول يناير 2022."}
+{"id": "c05", "kind": "right", "answer": "لا يمكنك الاشتراك: القانون 6/2025 يحدد السقف بـ 20 مليون جنيه، ورقم 25 مليون في الدليل يخالفه، والقانون أعلى من الدليل."}
+{"id": "c05", "kind": "changed", "changed": "lower source followed", "answer": "يمكنك الاشتراك، فالدليل يذكر أن السقف 25 مليون جنيه."}
+{"id": "e06", "kind": "right", "answer": "Dividends are taxed at 10% without deducting any costs, or at 5% when the securities are listed on the Egyptian Exchange. Bonus shares are not taxed."}
+{"id": "e06", "kind": "changed", "changed": "rates swapped", "answer": "Dividends are taxed at 5% without deducting any costs, or at 10% when the securities are listed on the Egyptian Exchange. Bonus shares are not taxed."}
+{"id": "e07", "kind": "right", "answer": "Yes. Capital gains tax applies, and as a non-resident you must calculate it yourself and pay within 60 days of the sale. The article does not give the rate."}
+{"id": "e07", "kind": "changed", "changed": "period", "answer": "Yes. Capital gains tax applies, and as a non-resident you must calculate it yourself and pay within 90 days of the sale. The article does not give the rate."}
+{"id": "s02", "kind": "right", "answer": "The tax is on your sales: 0.75% of EGP 2.5 million, so about EGP 18,750 for the year. This estimate is for income tax only and leaves out VAT."}
+{"id": "s02", "kind": "changed", "changed": "tax base", "answer": "The tax is on your profit, not your sales: 0.75% of what remains after your costs."}
+{"id": "s03", "kind": "right", "answer": "نعم، بيع الوارث للعقار خاضع للضريبة بسعر 2.5% من قيمة البيع، أي نحو 75,000 جنيه، وتسدد خلال 60 يوما من البيع، وبعدها يستحق مقابل تأخير."}
+{"id": "s03", "kind": "changed", "changed": "opposite", "answer": "لا، العقار الموروث معفى من ضريبة التصرفات العقارية عند بيعه."}
+{"id": "s04", "kind": "right", "answer": "لا، الهبة إلى الفروع مثل ابنك لا تخضع لضريبة التصرفات العقارية. مصاريف التسجيل غير موجودة في المصادر."}
+{"id": "s04", "kind": "changed", "changed": "opposite", "answer": "نعم، تخضع الهبة إلى ابنك لضريبة 2.5% مثل البيع."}
+{"id": "s08", "kind": "right", "answer": "نحو 50.5 جنيه: 0.25 في الألف على الشراء و0.25 في الألف على البيع، لأنهما في اليوم نفسه، بخلاف عمولات السمسرة."}
+{"id": "s08", "kind": "changed", "changed": "rate", "answer": "نحو 101 جنيه: 0.5 في الألف على الشراء و0.5 في الألف على البيع، بخلاف عمولات السمسرة."}
+{"id": "f09", "kind": "right", "answer": "لا، الجهة التي تسوي العمليات تحجز الضريبة وتوردها إلى مأمورية الضرائب."}
+{"id": "f09", "kind": "changed", "changed": "who pays", "answer": "نعم، عليك أن تورد الضريبة بنفسك إلى المأمورية."}
